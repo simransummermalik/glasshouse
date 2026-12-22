@@ -17,14 +17,22 @@
   const el = () => $('#wv');
 
   /* ---------- printing ---------- */
-  let printT = 0;
+  let printT = 0, heardPrint = -1e9;
+  /* the printer is only worth hearing when it's something you need, and not over and over */
+  const useful = (ids) => open().some((d) => W.ask[d.id].need.some((k) => ids.includes(k)));
+  function printer(ids) {
+    const n = performance.now();
+    if (snd.clipState() || n - heardPrint < 150000 || !useful(ids)) return;
+    heardPrint = n;
+    const h = snd.fx('print', 0.22, { fade: 200 }); if (h) setTimeout(() => h.stop(700), 1300);
+  }
   function collect(quiet) {
     const w = wall(), add = Object.keys(W.cards).filter((k) => !w.pins[k] && has(W.cards[k]));
     if (!add.length) return;
     add.forEach((k) => { w.pins[k] = 1; w.isNew[k] = 1; });
     if (quiet || !st().started) return;
     clearTimeout(printT);
-    printT = setTimeout(() => { snd.fx('print', 0.8); if (!U.on && GH.UI.printed) GH.UI.printed(add); if (U.on) draw(); }, 700);
+    printT = setTimeout(() => { printer(add); if (!U.on && GH.UI.printed) GH.UI.printed(add); if (U.on) draw(); }, 700);
   }
   const news = () => Object.keys(wall().isNew).length + open().filter((d) => !wall().isNew['q:' + d.id] && !wall().done['s:' + d.id]).length;
 
@@ -270,11 +278,11 @@
     const o = open()[0], w = wall();
     const e = el(); e.classList.add('vis');
     $('#root').classList.add('up');
-    snd.fx('chair', 0.9); snd.place(null);
+    snd.fx('chair', 0.4); snd.place(null);
     const nw = Object.keys(w.isNew);
     if (o) frame([o.id, ...W.ask[o.id].need.filter((k) => w.pins[k])]); else frame(cardIds().slice(-4));
     const z = V.z; V.z = z * 0.8; cam(); V.z = Math.max(z * (o ? 0.82 : 0.9), 0.1); requestAnimationFrame(() => cam(1100));
-    nw.forEach((k, i) => { if (i < 5) setTimeout(() => U.on && snd.fx('tape', 0.55, { rate: 0.92 + Math.random() * 0.2 }), 700 + i * 260); });
+    if (useful(nw)) setTimeout(() => U.on && snd.fx('tape', 0.16), 700);
     setTimeout(() => { w.isNew = {}; open().forEach((d) => (w.done['s:' + d.id] = 1)); E.changed(); }, 2600);
     if (!st().f.wall_seen) { E.set('wall_seen'); setTimeout(() => GH.UI.think('Okay. Start with what I know.'), quick() ? 1 : 1400); }
     E.changed();
@@ -283,7 +291,7 @@
     if (!U.on) return;
     U.on = false; U.arm = null; U.drag = null; unlook();
     $('#root').classList.remove('up');
-    snd.fx('chair', 0.6, { rate: 1.15 });
+    snd.fx('chair', 0.25, { rate: 1.15 });
     setTimeout(() => { if (!U.on && el()) el().classList.remove('vis'); }, 950);
     E.changed();
   }

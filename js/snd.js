@@ -105,7 +105,7 @@
     say(n) { return new Promise((r) => S.clip(n, (t, end) => { if (t == null) r(!!end); })); },
   };
   /* the building at night */
-  const odd = () => { setTimeout(() => { if (on && ctx && ctx.state === 'running' && !document.hidden && !clip && GH.UI && GH.UI.live && GH.UI.live()) S.fx(['siren', 'pipe', 'carby', 'pipe'][Math.floor(Math.random() * 4)], 0.5 + Math.random() * 0.4); odd(); }, 45000 + Math.random() * 80000); };
+  const odd = () => { setTimeout(() => { if (on && ctx && ctx.state === 'running' && !document.hidden && !clip && GH.UI && GH.UI.live && GH.UI.live()) S.fx(['siren', 'pipe', 'carby', 'pipe'][Math.floor(Math.random() * 4)], 0.2 + Math.random() * 0.2); odd(); }, 150000 + Math.random() * 180000); };
   odd();
   GH.snd = S;
 })();
