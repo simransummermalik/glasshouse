@@ -125,24 +125,55 @@
     return c;
   };
 
-  /* 12:05. The last night anyone saw her, the way everyone kept it: in pictures. */
+  /* 12:05. The last night anyone saw her: Mom's old camcorder, with Juni behind it.
+     If the tape can't play, the festival comes back in flash photos instead. */
+  let tape = null;
+  function loadTape() {
+    if (tape) return tape;
+    tape = document.createElement('video');
+    tape.className = 'sx-tape'; tape.preload = 'auto'; tape.playsInline = true; tape.setAttribute('playsinline', ''); tape.src = 'img/tape.mp4'; tape.load();
+    return tape;
+  }
+  function playTape(c) {
+    const v = loadTape();
+    let good = false;
+    return c.until((done) => {
+      const end = (ok) => { good = ok; clearInterval(w); v.onended = v.onerror = null; done(); };
+      let last = -1, stuck = 0;
+      const w = setInterval(() => { if (c.off) return end(good); if (v.currentTime === last) stuck++; else { stuck = 0; last = v.currentTime; } if (stuck > (last > 0.1 ? 20 : 16)) end(last > 5); }, 400);   // never let a bad download hold up the night
+      v.onended = () => end(true); v.onerror = () => end(false);
+      v.muted = !snd.isOn(); v.volume = 1; try { v.currentTime = 0; } catch (e) {}
+      const p = v.play(); if (p) p.catch(() => end(false));
+      if (v.error) end(false);
+    }).then(() => { v.pause(); return good || c.off; });
+  }
   const ROLL = [['festWide', '9:15 PM', 1500], ['lanternGirls', '9:41 PM', 1650], ['ciderTent', '10:44 PM', 1100], ['stage', '11:31 PM', 1000], ['release', '11:40 PM', 1250]];
   SC[1] = async () => {
-    const c = stage('sx-cut', '<div class="sx-im"></div><span class="sx-st"></span><i class="sx-fl"></i>');
+    const c = stage('sx-cut', '<div class="sx-tv"></div><div class="sx-im"></div><span class="sx-st"></span><i class="sx-fl"></i>');
     const im = c.$('.sx-im'), st = c.$('.sx-st'), fl = c.$('.sx-fl');
     ROLL.forEach((r) => { const i = new Image(); const d = document.createElement('div'); d.innerHTML = art.scene(r[0]); const s = d.querySelector('img'); if (s) i.src = s.src; });
     const snap = (html, t) => { if (c.off) return; im.innerHTML = html; st.textContent = '’16 10 14   ' + t; fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); GH.sfx.shutter(); };
     snd.music(null, 0, 400);
-    await c.wait(800);
-    if (!c.off) { snd.room(0); snd.bed('place', 'a_fest', 0.9, 600); }
+    im.hidden = true; c.$('.sx-tv').appendChild(loadTape());
     await c.wait(900);
-    for (const [k, t, ms] of ROLL) { snap(art.scene(k), t); await c.wait(ms); }
-    snd.bed('place', null, 0, 70);
-    snap('', '11:48 PM');
-    await c.wait(1500);
+    if (!c.off) snd.room(0);
+    await c.wait(500);
+    if (await playTape(c)) {
+      tape.remove(); im.hidden = false;
+      await c.wait(1300);
+      if (!c.off) st.textContent = '’16 10 14   11:48 PM';
+      await c.wait(1300);
+    } else {
+      tape.remove(); im.hidden = false;
+      snd.bed('place', 'a_fest', 0.9, 600); await c.wait(900);
+      for (const [k, t, ms] of ROLL) { snap(art.scene(k), t); await c.wait(ms); }
+      snd.bed('place', null, 0, 70);
+      snap('', '11:48 PM');
+      await c.wait(1500);
+    }
     c.fx('buzz', 1); await c.wait(2700); c.fx('buzz', 0.8); await c.wait(2600);
     snd.room(1); music('theme');
-    setTimeout(() => UI().think('Everybody in Wren Hollow has a theory. They’ve had a year to work on it.'), 1500);
+    setTimeout(() => { UI().think('Mom’s old camcorder. It’s the last tape there is. I’ve watched it maybe forty times.'); UI().think('Everybody in Wren Hollow has a theory about that night. They’ve had a year to work on it.'); }, 1500);
     return c;
   };
 
@@ -267,6 +298,6 @@
 
   GH.SC = {
     async play(n) { if (cur) { const o = cur; o.skip(); } if (bug && n > 2) bug.end(); if (!SC[n]) return; const c = await SC[n](); setTimeout(() => leave(c), 70); },
-    skip: () => cur && cur.skip(), moth, glyph: g, get on() { return !!cur; },
+    skip: () => cur && cur.skip(), moth, glyph: g, loadTape, get on() { return !!cur; },
   };
 })();

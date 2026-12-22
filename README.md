@@ -69,7 +69,7 @@ A friend, Eli, is out on his boat. He pulls her out and drives her to the city. 
 | Time | How it opens | What you work out |
 | --- | --- | --- |
 | 11:48 PM | Juni's call, then a year of Sam's phone going by | Juni wrote the post herself |
-| 12:05 AM | Lantern Night in camera flashes | Why she and Priya fought |
+| 12:05 AM | Juni's last camcorder tape, from Lantern Night | Why she and Priya fought |
 | 12:40 AM | The lamp flickers and a moth gets in | Her secret account, and what Lowe did |
 | 1:15 AM | The room goes quiet and Juni is "active now" | What's in the photo, and who else is logged in |
 | 2:10 AM | Sam falls asleep at the desk | Who nightjar is, and who was on the dock |
@@ -111,7 +111,7 @@ js/snd.js, sfx.js   sound
 js/audio.js         list of recordings, with lengths and word timings
 js/photos.js        photo sizes
 js/credits.js       photo and sound credits, shown in the game
-img/                photos
+img/                photos, and the camcorder tape (tape.mp4)
 audio/              recordings, used when the game is on a website
 audio/local/        the same recordings, used when you open the file directly
 ```
@@ -129,5 +129,7 @@ Voices, sound effects and music were generated with [ElevenLabs](https://elevenl
 Photos are public domain or Creative Commons, and several are composites made for this game. The full list is in `js/credits.js` and under **Photo credits** on the title page. If you share the game, keep those credits with it, because some of the licenses require it.
 
 Juni and the townspeople are models from public domain stock photos. None of them have anything to do with the story. Characters who do something bad don't have a face in the game, on purpose.
+
+The camcorder tape is made from two real lantern festival videos on Wikimedia Commons, by Mike Griffiths and ContributorQ (CC BY 3.0).
 
 The map is built from [OpenStreetMap](https://www.openstreetmap.org/copyright) data (© OpenStreetMap contributors, ODbL) and public domain USGS aerial photos, flipped and renamed so it isn't a real town.

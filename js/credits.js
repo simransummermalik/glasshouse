@@ -29,6 +29,10 @@
   "Roads, water and woods: © OpenStreetMap contributors, Open Database License (openstreetmap.org/copyright). Aerial photographs: USGS The National Map, public domain. Both are flipped and renamed, and the quarry was added. Wren Hollow is not a real town."
  ],
  [
+  "The camcorder tape",
+  "Made from two real recordings: Mae Jo Loy Krathong 2010 by Mike Griffiths (msg362), and Ooka river toronagashi 2016 by ContributorQ. Both from Wikimedia Commons, CC BY 3.0 (creativecommons.org/licenses/by/3.0). Shortened, cropped, slowed and made to look like old tape, with new sound. The people in them have nothing to do with this story."
+ ],
+ [
   "Phone symbols",
   "Material Icons by Google, Apache License 2.0."
  ],
