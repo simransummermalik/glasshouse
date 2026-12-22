@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Glasshouse</title>
+<meta name="claude:search" content="Glasshouse, a mystery game that looks and works like an old small-town social network open in a browser, with a webmail tab, a web archive, a map, a photo editor and an audio editor. You look up from the screen at a wall of printouts and connect them with red string. A year after Juni Hale vanished, her account posts again. Read messages and deleted posts, raise the exposure on photographs, filter a voicemail, and prove what happened by 7 AM. About three hours, four endings.">
+<meta name="description" content="A year after your sister vanished, her account posts again. A mystery played on a made-up small-town social network, in one night.">
+<meta name="theme-color" content="#2f6246">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Covered+By+Your+Grace&family=Nothing+You+Could+Do&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<div id="root">
+  <div id="wall" aria-hidden="true"></div>
+  <div id="shell" hidden>
+    <header id="top"></header>
+    <main id="stage">
+      <section id="win" class="win" aria-live="polite">
+        <div id="win-h"></div>
+        <div id="win-b"></div>
+      </section>
+    </main>
+    <nav id="dock" aria-label="Apps"></nav>
+  </div>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="thought" aria-live="polite"></div>
+  <div id="flash" aria-hidden="true"></div>
+  <div id="modal" hidden></div>
+  <div id="over" hidden></div>
+</div>
+<script src="js/audio.js"></script>
+<script src="js/snd.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/photos.js"></script>
+<script src="js/credits.js"></script>
+<script src="js/art.js"></script>
+<script src="js/world.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/story.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/apps.js"></script>
+<script src="js/wall.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
