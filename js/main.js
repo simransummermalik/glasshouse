@@ -1,4 +1,4 @@
-/* Glasshouse — the shell: title, intro, desktop, dock, toasts, thoughts, chapter cards, endings. */
+/* Glasshouse — the shell: title, desktop, dock, toasts, thoughts, calls, endings. */
 (function () {
   const GH = window.GH, E = GH.E, A = GH.A, S = GH.S, art = GH.art;
   const UI = (GH.UI = {});
@@ -169,11 +169,12 @@
   }
 
   /* taskbar */
+  const pourIn = () => { const m = 1860 - st().clock; return `Pour in ${m >= 60 ? Math.floor(m / 60) + ' h ' : ''}${m % 60} min`; };
   function topHtml() {
     const ob = E.currentObj();
     const now = E.now(), d = new Date(now);
     return `<button class="tb-ob ${ob ? '' : 'none'}" data-act="todo" title="To do"><span class="tb-k">${ic(ob ? 'pin' : 'check')}</span><span class="tb-ot">${ob ? esc(ob.t) : 'Nothing on the list'}</span></button>
-      <div class="tb-r"><button class="tb-i" data-act="sound" aria-label="Sound">${ic(st().sound ? 'sound' : 'mute')}</button><span class="tb-i hide-s">${ic('wifi')}</span><span class="tb-clock"><b>${E.fmtClock(now)}</b><span>${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}</span></span><button class="tb-i only-s" data-act="pause" aria-label="Menu">${ic('more')}</button></div>`;
+      <div class="tb-r"><button class="tb-i" data-act="sound" aria-label="Sound">${ic(st().sound ? 'sound' : 'mute')}</button><span class="tb-i hide-s">${ic('wifi')}</span><span class="tb-clock"><b>${E.fmtClock(now)}</b><span>${st().ch === 6 && st().clock < 1860 ? pourIn() : `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`}</span></span><button class="tb-i only-s" data-act="pause" aria-label="Menu">${ic('more')}</button></div>`;
   }
   function dockHtml() {
     const app = st().app;
@@ -216,7 +217,7 @@
     if (r === 'reset' && st().acct !== 'sam' && !E.has('reset_done')) st().acct = 'sam';
     return r;
   }
-  UI.live = () => shellOn && $('#over').hidden;
+  UI.live = () => shellOn && $('#over').hidden && !GH.SC.on;
   UI.shell = () => shellOn;
   UI.isOpenThread = (th) => shellOn && st().app === 'gh' && st().routes.gh === 'inbox/' + th && !document.hidden;
 
@@ -308,54 +309,24 @@
     });
   }
 
-  UI.chapterCard = (n) => new Promise((res) => {
+  /* each part of the night opens with something happening (scenes.js) */
+  UI.scene = async (n) => {
     WALL().down();
-    if (n) { snd.music(n === 3 || n === 5 ? 'tense' : 'theme', 0.75, 1500); clearTimeout(UI.mt); UI.mt = setTimeout(() => snd.music(null, 0, 9000), n === 3 || n === 5 ? 70000 : 42000); }
-    const C = S.chapters[n];
-    const t = E.fmtClock(E.parse(E.clockMin(C.time)));
-    const o = over(`<div class="cc"><div class="cc-art">${art.scene(C.scene)}</div><div class="cc-in"><time>${t}</time><h1>${esc(C.t)}</h1><p>${esc(C.line)}</p><button class="cc-go">Continue</button></div></div>`, 'ov-cc');
-    GH.sfx.chapter();
-    let done = false;
-    const fin = () => { if (done) return; done = true; closeOver(800).then(res); };
-    o.querySelector('.cc-go').onclick = fin;
-    if (E.speed && E.speed < 0.5) setTimeout(fin, 5);
-  });
+    if (E.speed && E.speed < 0.5) return;
+    await GH.SC.play(n);
+  };
 
-  /* ---------------- title, intro ---------------- */
+  /* ---------------- title ---------------- */
   function title() {
     shellOn = false; todoOn = false;
     WALL().down(); snd.place(null); snd.stopClip();
     $('#shell').hidden = true;
     const has = E.hasSave();
     const found = E.endingsFound();
-    over(`<div class="ti"><header class="ti-bar"><div><b>glasshouse</b><span>Sign Up</span></div></header><div class="ti-m"><div class="ti-l"><h1>See what your neighbors are up to.</h1><div class="ti-p">${art.scene('lakeLanterns')}</div><p class="ti-c">Lantern Night, Wren Hollow NH. Photo: Juni Hale</p></div><div class="ti-r"><div class="ti-box"><div class="ti-u">${art.avatar({ img: 'sam' }, 72)}<span><b>Sam Hale</b><small>${has ? 'Last active tonight' : 'Last login: October 2025'}</small></span></div>${has ? `<button class="btn pri wide" data-act="tcont">Continue as Sam</button><button class="btn wide ${A.ui.newConfirm ? 'warn' : ''}" data-act="tnew">${A.ui.newConfirm ? 'Sure? This erases your saved night.' : 'Start over'}</button>` : `<button class="btn pri wide" data-act="tnew">Continue as Sam</button>`}<button class="ti-sn" data-act="fs"><i class="mi-c${UI.fs ? ' on' : ''}">${UI.fs ? ic('check') : ''}</i>Full screen (best way to play)</button><button class="ti-sn" data-act="sound">${ic(st().sound ? 'sound' : 'mute')}Sound is ${st().sound ? 'on' : 'off'}</button></div>${found.length ? `<div class="ti-box ti-e"><b>Endings found (${found.length} of 4)</b>${found.map((id) => `<span>${esc(S.endings[id].t)}</span>`).join('')}</div>` : ''}<div class="ti-n"><b>About this game.</b> A mystery for one player. A year ago your sister disappeared from a dock on Lake Ashby. Tonight her account posted. About three hours. Saves as you go. Wear headphones, there are things you can only hear.<br><br>Deals with grief, a missing person, a death and threats of violence. Nothing graphic. Everyone in it is made up.</div></div></div><footer class="ti-f"><span>English (US)</span> <a data-act="credits">Photo credits</a> <span>Privacy</span> <span>Terms</span> <span>Glasshouse © 2026</span></footer></div>`, 'ov-ti');
+    over(`<div class="ti"><header class="ti-bar"><div><b>glasshouse</b><span>Sign Up</span></div></header><div class="ti-m"><div class="ti-l"><h1>See what your neighbors are up to.</h1><div class="ti-p">${art.scene('lakeLanterns')}</div><p class="ti-c">Lantern Night, Wren Hollow NH. Photo: Juni Hale</p></div><div class="ti-r"><div class="ti-box"><div class="ti-u">${art.avatar({ img: 'sam' }, 72)}<span><b>Sam Hale</b><small>${has ? 'Last active tonight' : 'Last login: October 2025'}</small></span></div>${has ? `<button class="btn pri wide" data-act="tcont">Continue as Sam</button><button class="btn wide ${A.ui.newConfirm ? 'warn' : ''}" data-act="tnew">${A.ui.newConfirm ? 'Sure? This erases your saved night.' : 'Start over'}</button>` : `<button class="btn pri wide" data-act="tnew">Continue as Sam</button>`}<button class="ti-sn" data-act="fs"><i class="mi-c${UI.fs ? ' on' : ''}">${UI.fs ? ic('check') : ''}</i>Full screen (best way to play)</button><button class="ti-sn" data-act="sound">${ic(st().sound ? 'sound' : 'mute')}Sound is ${st().sound ? 'on' : 'off'}</button></div>${found.length ? `<div class="ti-box ti-e"><b>Endings found (${found.length} of 4)</b>${found.map((id) => `<span>${esc(S.endings[id].t)}</span>`).join('')}</div>` : ''}<div class="ti-n"><b>About this game.</b> A mystery for one player. A year ago your sister disappeared from a dock on Lake Ashby. Tonight her account posted. Takes an hour or two. Saves as you go. Wear headphones, there are things you can only hear.<br><br>Deals with grief, a missing person, a death and threats of violence. Nothing graphic. Everyone in it is made up.</div></div></div><footer class="ti-f"><span>English (US)</span> <a data-act="credits">Photo credits</a> <span>Privacy</span> <span>Terms</span> <span>Glasshouse © 2026</span></footer></div>`, 'ov-ti');
   }
   UI.fs = matchMedia('(hover: hover) and (min-width: 900px)').matches;
   const goFs = () => { if (UI.fs && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); };
-  function intro() {
-    return new Promise((res) => {
-      const o = over(`<div class="io"><div class="io-l"></div><div class="io-f"><span class="io-h">Click to continue</span><button class="io-skip">Skip</button></div></div>`, 'ov-io');
-      const L = o.querySelector('.io-l');
-      let i = 0, t = 0, fin = false;
-      const end = () => { if (fin) return; fin = true; clearTimeout(t); closeOver(900).then(res); };
-      const step = () => {
-        clearTimeout(t);
-        if (i >= S.intro.length) return end();
-        const line = S.intro[i++];
-        if (i === 2) snd.fx('buzz', 0.9);
-        if (i === S.intro.length) setTimeout(() => GH.sfx.notify(), 500);
-        const old = L.querySelector('p');
-        if (old) { old.classList.add('out'); setTimeout(() => old.remove(), 700); }
-        const p = document.createElement('p');
-        p.textContent = line;
-        L.appendChild(p);
-        requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add('in')));
-        t = setTimeout(step, Math.max(2800, line.length * 62) * (E.speed || 1));
-      };
-      o.querySelector('.io').onclick = (e) => { if (e.target.closest('.io-skip')) return end(); step(); };
-      setTimeout(step, 600 * (E.speed || 1));
-    });
-  }
   function showShell() {
     shellOn = true;
     $('#shell').hidden = false;
@@ -366,10 +337,9 @@
   }
   async function newGame() {
     A.ui.newConfirm = 0;
-    goFs(); snd.music('theme', 0.8, 1200); clearTimeout(UI.mt); UI.mt = setTimeout(() => snd.music(null, 0, 9000), 52000);
+    goFs();
     E.newGame();
-    await intro();
-    await UI.chapterCard(0);
+    await Promise.all([UI.scene(0), new Promise((r) => setTimeout(() => closeOver(10).then(r), 700))]);
     E.begin();
     st().app = 'gh';
     st().routes.gh = 'home';
@@ -398,7 +368,7 @@
       let done = false, to = 0;
       const end = (v) => { if (done) return; done = true; clearTimeout(to); if (stop) stop(); c.remove(); res(v); };
       c.className = 'call';
-      c.innerHTML = `<div class="to-h"><span class="fav">${art.appIcon('phone')}</span>Phone Link · Sam’s phone</div><div class="call-b"><span class="call-n">${name}</span><span>${num}</span><small>Incoming call…</small></div><div class="call-a"><button data-c="0">Decline</button><button data-c="1">Answer</button></div>`;
+      c.innerHTML = `<div class="to-h"><span class="fav">${art.appIcon('phone')}</span>Phone Link · Sam’s phone</div><div class="call-b"><span class="call-n">${name}</span><span>${num}</span><small>Incoming call…</small></div><div class="call-a"><button data-c="0">${GH.SC.glyph('end')}Decline</button><button data-c="1">${GH.SC.glyph('call')}Answer</button></div>`;
       document.body.appendChild(c);
       requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add('in')));
       c.onclick = (ev) => { const b = ev.target.closest('[data-c]'); if (!b) return; if (b.dataset.c === '1') return end(true); if (no) { UI.think(no); b.remove(); } else end(false); };
@@ -478,7 +448,7 @@
 
   /* ---------------- pause menu ---------------- */
   function pause() {
-    UI.modal(`<div class="md-h"><h2>Paused</h2><button class="nb sm" data-act="mclose" aria-label="Close">${ic('close')}</button></div><p class="fine">${esc(S.chapters[st().ch].k)}: ${esc(S.chapters[st().ch].t)} · ${E.fmtClock(E.now())}. Your progress is saved.</p><div class="md-col"><button class="btn" data-act="mclose">Resume</button><button class="btn" data-act="sound">${ic(st().sound ? 'sound' : 'mute')}Sound ${st().sound ? 'on' : 'off'}</button><button class="btn" data-act="fs">Full screen on/off</button><button class="btn" data-act="totitle">Save and go to the title screen</button></div>`);
+    UI.modal(`<div class="md-h"><h2>Paused</h2><button class="nb sm" data-act="mclose" aria-label="Close">${ic('close')}</button></div><p class="fine">It’s ${E.fmtClock(E.now())}. Your progress is saved.</p><div class="md-col"><button class="btn" data-act="mclose">Resume</button><button class="btn" data-act="sound">${ic(st().sound ? 'sound' : 'mute')}Sound ${st().sound ? 'on' : 'off'}</button><button class="btn" data-act="fs">Full screen on/off</button><button class="btn" data-act="totitle">Save and go to the title screen</button></div>`);
   }
 
   /* ---------------- events ---------------- */
@@ -531,6 +501,7 @@
       const el = e.target.closest && e.target.closest('[data-enter]');
       if (el && A.acts[el.dataset.enter]) { e.preventDefault(); A.acts[el.dataset.enter](el.value, el, e); }
     } else if (e.key === 'Escape') {
+      if (GH.SC.on) return GH.SC.skip();
       if (WALL().on) return WALL().down();
       if (!$('#modal').hidden) UI.closeModal();
       else if (A.ui.menu) { A.ui.menu = false; E.changed(); }

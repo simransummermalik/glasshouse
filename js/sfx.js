@@ -69,6 +69,8 @@
     done: go((t) => { tone(784, t, 0.3, { vol: 0.07 }); tone(1174.7, t + 0.1, 0.5, { vol: 0.06 }); }),
     fail: go((t) => { tone(180, t, 0.25, { vol: 0.16, type: 'triangle', f2: 120 }); }),
     chapter: () => real('hit', 0.9),
+    shutter: go((t) => { burst(t, 0.035, { vol: 0.5, type: 'highpass', f: 2200 }); burst(t + 0.075, 0.06, { vol: 0.35, type: 'bandpass', f: 1700, q: 0.9 }); tone(5200, t + 0.1, 0.9, { vol: 0.012, f2: 9500 }); }),
+    flicker: go((t) => { [0, 0.16, 0.3, 0.62, 0.74, 1.2].forEach((d, i) => { burst(t + d, 0.03, { vol: 0.16, type: 'highpass', f: 3500 }); tone(120, t + d, 0.09 + i * 0.02, { type: 'sawtooth', vol: 0.05 }); }); }),
     key: () => real('key1', 0.35 + Math.random() * 0.35),
     /* a phone buzzing on a desk while it rings */
     ring() {

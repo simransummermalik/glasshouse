@@ -1,0 +1,271 @@
+/* How each part of the night begins. No title cards: something happens, then you get the desktop back.
+   play(n) resolves while the screen is still covered, so the clock can jump unseen. */
+(function () {
+  const GH = window.GH, snd = GH.snd, art = GH.art, W = GH.W, E = GH.E, esc = art.esc;
+  const UI = () => GH.UI, WALL = () => GH.WALL;
+  const root = () => document.getElementById('root');
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur = null;
+
+  /* ---------- the thing on top of the screen ---------- */
+  function stage(cls, html, skip = true) {
+    const el = document.createElement('div');
+    el.id = 'sx'; el.className = cls;
+    el.innerHTML = html + (skip ? '<button class="sx-skip">Skip</button>' : '');
+    document.body.appendChild(el);
+    const q = new Set(), sounds = [];
+    const c = {
+      el, off: false, leave: null, $: (s) => el.querySelector(s),
+      wait: (ms) => (c.off ? Promise.resolve() : new Promise((r) => { const f = () => { clearTimeout(t); q.delete(f); r(); }, t = setTimeout(f, ms); q.add(f); })),
+      until: (fn) => (c.off ? Promise.resolve() : new Promise((r) => { q.add(r); fn(r); })),
+      skip: () => { if (c.off) return; c.off = true; [...q].forEach((f) => f()); c.hush(); },
+      fx: (n, v, o) => { const h = c.off ? null : snd.fx(n, v, o); if (h) sounds.push(h); return h; },
+      hush: (ms = 120) => sounds.splice(0).forEach((h) => h.stop(ms)),
+      say: async (text) => { const p = c.$('.sx-t'); if (!p || c.off) return; p.classList.remove('in'); await c.wait(p.textContent ? 300 : 0); p.textContent = text || ''; if (text) { void p.offsetWidth; p.classList.add('in'); } },
+    };
+    const b = c.$('.sx-skip'); if (b) b.onclick = c.skip;
+    void el.offsetWidth; el.classList.add('in');
+    return (cur = c);
+  }
+  function leave(c) {
+    if (c.leave) c.leave();
+    c.el.classList.add('out'); c.hush(500);
+    if (cur === c) cur = null;
+    setTimeout(() => { c.el.remove(); if (GH.UI.shell()) E.changed(); }, 1000);
+  }
+  function music(n, ms = 42000) { snd.music(n, 0.75, 1800); clearTimeout(UI().mt); UI().mt = setTimeout(() => snd.music(null, 0, 9000), ms); }
+
+  /* ---------- Sam's phone ---------- */
+  const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  /* phone symbols (Material Icons, Apache 2.0) */
+  const G = {
+    call: 'M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z',
+    end: 'M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.69-1.36-2.67-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z',
+    alarm: 'M22 5.72l-4.6-3.86-1.29 1.53 4.6 3.86L22 5.72zM7.88 3.39L6.6 1.86 2 5.71l1.29 1.53 4.59-3.85zM12.5 8H11v6l4.75 2.85.75-1.23-4-2.37V8zM12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9c4.97 0 9-4.03 9-9s-4.03-9-9-9zm0 16c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z',
+    chat: 'M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z',
+    lock: 'M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6z',
+    torch: 'M7 2h10v3.2H7zM7 6.6h10V9l-2.4 3.4V22H9.4v-9.6L7 9zm5 6.6a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z',
+    cam: 'M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3zm3 5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 1.7a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z',
+  };
+  const g = (k) => `<svg class="sx-g" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${G[k]}"/></svg>`;
+  const BARS = '<svg class="sx-br" viewBox="0 0 62 14" aria-hidden="true"><g fill="#fff"><rect x="0" y="9" width="3" height="4" rx=".8"/><rect x="4.6" y="6.6" width="3" height="6.4" rx=".8"/><rect x="9.2" y="4" width="3" height="9" rx=".8"/><rect x="13.8" y="1.4" width="3" height="11.6" rx=".8" opacity=".35"/><path d="M29 3.1c2.2 0 4.2.9 5.7 2.3l1.2-1.3A10 10 0 0 0 29 1.3a10 10 0 0 0-6.9 2.8l1.2 1.3A8.200 8.200 0 0 1 29 3.100zm0 3.700c1.200 0 2.300.500 3.100 1.200l1.300-1.300A6.300 6.300 0 0 0 29 5a6.300 6.300 0 0 0-4.400 1.700l1.300 1.300c.800-.700 1.900-1.200 3.100-1.200zm2 2.300a2.900 2.900 0 0 0-4 0L29 11.300z"/><rect x="42.500" y="4.300" width="9.500" height="6.400" rx="1.300"/><path d="M59.800 5.300v4.400c.9-.3 1.400-1.200 1.400-2.200s-.5-1.900-1.400-2.200z" opacity=".5"/></g><rect x="40.900" y="2.700" width="17.600" height="9.600" rx="2.800" fill="none" stroke="#fff" stroke-opacity=".5"/></svg>';
+  const phone = () => `<div class="sx-ph"><i class="sx-k sx-k1"></i><i class="sx-k sx-k2"></i><i class="sx-k sx-k3"></i><div class="sx-s"><div class="sx-w">${art.scene('summerLake')}</div><div class="sx-l">${g('lock')}<time></time><span></span></div><div class="sx-q"><i>${g('torch')}</i><i>${g('cam')}</i></div><div class="sx-n"></div><div class="sx-b"><span>Halcott Mobile</span>${BARS}</div><i class="sx-cam"></i><i class="sx-hm"></i></div><i class="sx-gl"></i><div class="sx-bk"></div></div>`;
+  function clock(c, s) { const t = E.parse(s), d = new Date(t); c.$('.sx-l time').textContent = E.fmtClock(t).replace(/ .M/, ''); c.$('.sx-l span').textContent = `${DAY[d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()}`; }
+  const face = (who) => (W.people[who] ? art.avatar(W.people[who].av || { img: who }, 36) : `<span class="sx-i sx-i-${who}">${who === 'gh' || who === 'mail' ? art.appIcon(who) : g(who === 'phone' ? 'call' : 'chat')}</span>`);
+  function note(c, who, name, text, ago = 'now', cls = '') {
+    const n = document.createElement('div');
+    n.className = 'sx-m ' + cls;
+    n.innerHTML = `${face(who)}<span><b>${esc(name)}</b><small>${ago}</small><em>${esc(text)}</em></span>`;
+    c.$('.sx-n').prepend(n);
+    return n;
+  }
+  function shortBuzz(c, v = 0.55) { const h = c.fx('buzz', v); if (h) setTimeout(() => h.stop(70), 430); }
+
+  const SC = [];
+
+  /* 11:48. The call, and then the whole year on one lock screen. */
+  const YEAR = [
+    ['2025-10-15 08:20', 'diane', 'Mom', 'Is Juni with you? Please say she’s with you.', 2500],
+    ['2025-10-15 09:05', 'phone', 'Mom', 'Missed calls (6)', 1700],
+    ['2025-10-16 08:00', 'gazette', 'Wren Hollow Gazette', 'Wren Hollow teen missing after Lantern Night', 2100],
+    ['2025-10-18 08:00', 'gwen', 'Gwen Marsh', 'Search update: 140 of you walked the shoreline today', 1500],
+    ['2025-11-20 17:00', 'gazette', 'Wren Hollow Gazette', 'Sheriff rules Hale death an accidental drowning', 2000],
+    ['2025-12-24 23:10', 'diane', 'Mom', 'I hung her stocking up. I couldn’t not.', 1500],
+    ['2026-01-12 18:00', 'junifiles', 'The Juni Files', 'New episode. Ep. 6: The Ex', 900],
+    ['2026-03-14 18:00', 'diane', 'Mom', 'Come home if you can.', 1100],
+    ['2026-06-09 23:40', 'diane', 'Mom', 'She would be twenty today.', 1300],
+    ['2026-09-28 20:14', 'mail', 'Mom', 'the memorial', 900],
+    ['2026-10-14 20:50', 'diane', 'Mom', 'We’re lighting one for her at nine.', 1900],
+  ];
+  SC[0] = async () => {
+    const c = stage('sx-dark', '<div class="sx-dk"></div><svg class="sx-cb" viewBox="0 0 120 300" aria-hidden="true"><path d="M60 0C60 70 58 110 74 170S96 250 92 300"/><path d="M60 0C60 70 58 110 74 170S96 250 92 300"/><rect x="49" y="0" width="22" height="30" rx="4"/></svg>' + phone() + '<p class="sx-t"></p>'), ph = c.$('.sx-ph'), first = '2025-10-14 23:48';
+    snd.room(0); clock(c, first);
+    const call = document.createElement('div');
+    call.className = 'sx-c';
+    call.innerHTML = `<img class="sx-cp" src="img/juniCall.jpg" alt=""><div class="sx-cn"><small>mobile</small><b>Juni</b></div><div class="sx-ca"><button data-c="r">${g('alarm')}Remind Me</button><button data-c="m">${g('chat')}Message</button><button data-c="0"><i>${g('end')}</i>Decline</button><button data-c="1"><i>${g('call')}</i>Accept</button></div>`;
+    c.$('.sx-s').appendChild(call);
+    await c.wait(1300);
+    c.el.classList.add('sx-on'); ph.classList.add('lit', 'ringing');
+    const one = () => { c.fx('ring', 0.9); c.fx('buzz', 0.9); }, id = setInterval(one, 4300);
+    if (!c.off) one();
+    let got = '';
+    await c.until((r) => { const t = setTimeout(r, 9200); call.onclick = (e) => { const b = e.target.closest('[data-c]'); if (b) { clearTimeout(t); got = b.dataset.c; r(); } }; });
+    if (got === '1') { call.querySelector('[data-c="1"]').disabled = true; c.say('I didn’t pick up.'); await c.wait(3600); }
+    clearInterval(id); c.hush(60); ph.classList.remove('ringing');
+    call.remove();
+    const miss = note(c, 'phone', 'Juni', 'Missed call');
+    c.say(got === '1' ? 'I was at work. I was going to call her back.' : 'I was at work. I let it ring. I was going to call her back.');
+    await c.wait(2300);
+    miss.remove();
+    const vm = note(c, 'phone', 'Juni', 'Voicemail, 0:46', 'now', 'vmn');
+    shortBuzz(c, 0.8);
+    await c.wait(2600);
+    if (!c.off) { snd.music('theme', 0.8, 1500); clearTimeout(UI().mt); UI().mt = setTimeout(() => snd.music(null, 0, 9000), 52000); }
+    c.say('');
+    let prev = null;
+    for (const [t, who, name, text, ms] of YEAR) {
+      if (c.off) break;
+      const days = Math.floor((E.parse(t) - E.parse(first)) / 864e5), mo = Math.floor(days / 30);
+      ph.classList.add('turn'); await c.wait(170); ph.classList.remove('turn');
+      if (prev) prev.remove();
+      clock(c, t);
+      vm.querySelector('small').textContent = days < 1 ? 'yesterday' : days < 30 ? days + ' days ago' : mo < 12 ? (mo === 1 ? '1 month ago' : mo + ' months ago') : '1 year ago';
+      vm.querySelector('em').textContent = 'Voicemail, 0:46. Not played';
+      prev = note(c, who, name, text); c.$('.sx-n').prepend(prev);
+      shortBuzz(c, 0.3 + Math.random() * 0.15);
+      await c.wait(ms);
+    }
+    if (prev) prev.remove();
+    clock(c, '2026-10-14 23:48'); vm.querySelector('small').textContent = '1 year ago';
+    await c.wait(2100);
+    note(c, 'juni', 'Glasshouse', 'juniper.hale posted for the first time in 365 days.', 'now', 'hot');
+    if (!c.off) { GH.sfx.notify(); shortBuzz(c, 0.9); }
+    await c.wait(3600);
+    return c;
+  };
+
+  /* 12:05. The last night anyone saw her, the way everyone kept it: in pictures. */
+  const ROLL = [['festWide', '9:15 PM', 1500], ['lanternGirls', '9:41 PM', 1650], ['ciderTent', '10:44 PM', 1100], ['stage', '11:31 PM', 1000], ['release', '11:40 PM', 1250]];
+  SC[1] = async () => {
+    const c = stage('sx-cut', '<div class="sx-im"></div><span class="sx-st"></span><i class="sx-fl"></i>');
+    const im = c.$('.sx-im'), st = c.$('.sx-st'), fl = c.$('.sx-fl');
+    ROLL.forEach((r) => { const i = new Image(); const d = document.createElement('div'); d.innerHTML = art.scene(r[0]); const s = d.querySelector('img'); if (s) i.src = s.src; });
+    const snap = (html, t) => { if (c.off) return; im.innerHTML = html; st.textContent = '’25 10 14   ' + t; fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); GH.sfx.shutter(); };
+    snd.music(null, 0, 400);
+    await c.wait(800);
+    if (!c.off) { snd.room(0); snd.bed('place', 'a_fest', 0.9, 600); }
+    await c.wait(900);
+    for (const [k, t, ms] of ROLL) { snap(art.scene(k), t); await c.wait(ms); }
+    snd.bed('place', null, 0, 70);
+    snap('', '11:48 PM');
+    await c.wait(1500);
+    c.fx('buzz', 1); await c.wait(2700); c.fx('buzz', 0.8); await c.wait(2600);
+    snd.room(1); music('theme');
+    setTimeout(() => UI().think('Everybody in Wren Hollow has a theory. They’ve had a year to work on it.'), 1500);
+    return c;
+  };
+
+  /* 12:40. "The moths." */
+  SC[2] = async () => {
+    const c = stage('sx-lamp', '', false);
+    GH.sfx.flicker();
+    await c.wait(1700);
+    moth(); music('theme');
+    setTimeout(() => UI().think('There’s a moth in here.'), 3600);
+    return c;
+  };
+
+  /* 1:15. The room goes quiet, and her name lights up. */
+  SC[3] = async () => {
+    const c = stage('sx-dim', '', false);
+    snd.music(null, 0, 150); snd.bed('room', null, 0, 90); snd.place(null);
+    await c.wait(2600);
+    UI().toast('gh', 'Juni Hale', 'is active now.', 'msg', 'p/juni'); GH.sfx.notify();
+    await c.wait(2400);
+    UI().think(E.st.acct === 'juni' ? 'I’m not the only one in here.' : 'That isn’t me.');
+    await c.wait(3000);
+    music('tense', 70000); setTimeout(() => snd.room(1), 9000);
+    return c;
+  };
+
+  /* 2:10. Sam nods off. */
+  SC[4] = async () => {
+    const c = stage('sx-lids', '<i class="sx-u"></i><i class="sx-d"></i><div class="sx-dr">' + art.scene('lakeLanterns') + '</div>');
+    const lid = (k, ms) => { c.el.style.setProperty('--ms', ms + 'ms'); c.el.style.setProperty('--k', k); };
+    const under = (hz, v) => { const x = snd.ctx(); if (!x) return; const f = x.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = hz; c.fx('buzz', v, { chain: [f] }); };
+    root().classList.add('slp');
+    c.leave = () => { lid(0, 130); root().classList.remove('slp'); snd.bed('place', null, 0, 200); snd.fx('chair', 1.1); snd.room(1); music('theme'); setTimeout(() => UI().think('I fell asleep.'), 1100); };
+    snd.music(null, 0, 3000);
+    await c.wait(500); lid(0.42, 1000); await c.wait(1300); lid(0.08, 380); await c.wait(1100);
+    lid(0.62, 1100); await c.wait(1300); lid(0.3, 600); await c.wait(900);
+    if (!c.off) { snd.room(0.2); snd.bed('place', 'a_lake', 0.9, 4000); }
+    lid(1, 1500); await c.wait(1900);
+    c.el.classList.add('dream'); await c.wait(2600);
+    under(170, 0.9); await c.wait(2700); under(320, 1.2); await c.wait(2600); under(900, 1.6); await c.wait(1500);
+    c.hush(20); c.el.classList.remove('dream'); snd.bed('place', null, 0, 40);
+    c.fx('buzz', 1.7); await c.wait(420);
+    lid(1, 0); c.el.classList.add('wake');
+    return c;
+  };
+
+  /* 3:05. The internet finds Sam. */
+  const STORM = [
+    ['msg', 'Unknown', 'is this sam hale', 1500], ['msg', 'Unknown', 'why didnt you pick up', 1100], ['terri', 'Terri Vance', 'mentioned you: “(9/14) So let’s go back to Sam.”', 800],
+    ['msg', '(212) 555-0142', 'hi! i produce documentaries, do you have 5 min', 600], ['msg', 'Unknown', 'she called YOU', 520], ['phone', 'No Caller ID', 'Missed calls (4)', 440], ['msg', 'Unknown', 'where is she sam', 400],
+    ['gh', 'Glasshouse', '99+ people mentioned you.', 340], ['msg', '(603) 555-0171', 'my kid went to school with her. shame on you', 300], ['msg', 'Unknown', 'answer the phone', 240], ['msg', 'Unknown', 'oh wait you dont do that', 240], ['gh', 'Glasshouse', '212 new message requests', 220],
+    ['msg', 'Unknown', 'SAM', 180], ['msg', 'Unknown', 'where were you', 170], ['phone', 'No Caller ID', 'Missed calls (11)', 160], ['msg', 'Unknown', 'look harder', 160], ['msg', 'Unknown', 'where were you sam', 160], ['msg', 'Unknown', 'LOOK HARDER', 1700],
+  ];
+  SC[5] = async () => {
+    const c = stage('sx-veil', phone() + '<button class="sx-btn">Turn it face down</button>'), ph = c.$('.sx-ph'), b = c.$('.sx-btn');
+    let down = false; b.onclick = () => { down = true; c.skip(); };
+    clock(c, '2026-10-15 03:05'); snd.music(null, 0, 1500);
+    ph.classList.add('lit'); await c.wait(700);
+    for (const [who, name, text, ms] of STORM) {
+      if (c.off) break;
+      note(c, who, name, text); while (c.$('.sx-n').children.length > 8) c.$('.sx-n').lastChild.remove();
+      GH.sfx.msg(); if (ms > 380) shortBuzz(c, 0.75); else if (Math.random() < 0.4) shortBuzz(c, 0.9);
+      ph.classList.remove('jolt'); void ph.offsetWidth; ph.classList.add('jolt');
+      if (ms < 600) c.el.classList.add('hard');
+      await c.wait(ms);
+    }
+    if (!c.off) {
+      c.$('.sx-n').innerHTML = ''; c.hush(40); await c.wait(1300);
+      note(c, 'msg', 'Unknown', 'delancey st right? the one with the dead window boxes', 'now', 'hot'); shortBuzz(c, 0.9); GH.sfx.msg();
+      await c.wait(5200);
+    }
+    if (down || !c.off) { ph.classList.add('flip'); snd.fx('hang', 0.9); await new Promise((r) => setTimeout(r, 1500)); }
+    music('tense', 70000);
+    setTimeout(() => UI().think('They have my street.'), 1600);
+    return c;
+  };
+
+  /* 4:30. Everything on the wall, from the last thing back to the first. */
+  SC[6] = async () => {
+    const c = stage('sx-tour', '<p class="sx-t"></p>');
+    music('theme', 60000); snd.bed('place', 'a_site', 0.3, 6000);
+    c.leave = () => snd.bed('place', null, 0, 2500);
+    await WALL().tour(c);
+    return c;
+  };
+
+  /* ---------- the moth ---------- */
+  let bug = null;
+  function moth(life = 75000) {
+    if (bug || calm()) return;
+    const host = document.getElementById('shell'), m = document.createElement('div');
+    m.id = 'moth'; m.setAttribute('aria-hidden', 'true'); m.innerHTML = '<i class="ml"></i><i class="mr"></i>';
+    host.appendChild(m);
+    let x = innerWidth + 50, y = innerHeight * 0.3, a = -80, tx = 0, ty = 0, fly = true, last = performance.now(), still = 0, turn = 0, gone = false, born = last;
+    const mouse = { x: -999, y: -999 };
+    const go = (nx, ny) => { tx = nx; ty = ny; fly = true; m.classList.add('fl'); if (!document.hidden) snd.fx('paper', 0.12, { rate: 2.4 }); };
+    const spot = () => go(innerWidth * (0.15 + Math.random() * 0.7), innerHeight * (0.16 + Math.random() * 0.55));
+    const mv = (e) => { mouse.x = e.clientX; mouse.y = e.clientY; };
+    addEventListener('pointermove', mv);
+    const end = () => { removeEventListener('pointermove', mv); m.remove(); bug = null; };
+    bug = { end };
+    go(innerWidth * 0.62, innerHeight * 0.34);
+    const step = (now) => {
+      if (!bug) return;
+      const dt = Math.min(50, now - last) / 1000; last = now;
+      if (fly) {
+        const dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy), v = Math.min(520, 90 + d * 1.9), wob = Math.min(1, d / 160);
+        x += (dx / (d || 1)) * v * dt + Math.sin(now / 71) * 210 * wob * dt; y += (dy / (d || 1)) * v * dt + Math.cos(now / 53) * 260 * wob * dt;
+        a = (Math.atan2(dy, dx) * 180) / Math.PI + 90 + Math.sin(now / 90) * 28 * wob;
+        if (d < 9) { if (gone) return end(); fly = false; still = 1200 + Math.random() * 3500; m.classList.remove('fl'); }
+      } else if ((still -= dt * 1000) < 0) {
+        const r = (a * Math.PI) / 180; x += Math.sin(r) * 15 * dt; y -= Math.cos(r) * 15 * dt; a += turn * dt;
+        if (still < -2600) { still = 900 + Math.random() * 4000; turn = Math.random() * 60 - 30; if (Math.random() < 0.18) spot(); }
+      }
+      if (!gone && !fly && Math.hypot(mouse.x - x, mouse.y - y) < 85) spot();
+      if (!gone && now - born > life) { gone = true; go(-90, innerHeight * 0.2); }
+      m.style.transform = `translate(${x}px, ${y}px) rotate(${a}deg)`;
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  GH.SC = {
+    async play(n) { if (cur) { const o = cur; o.skip(); } if (bug && n > 2) bug.end(); if (!SC[n]) return; const c = await SC[n](); setTimeout(() => leave(c), 70); },
+    skip: () => cur && cur.skip(), moth, glyph: g, get on() { return !!cur; },
+  };
+})();

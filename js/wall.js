@@ -287,5 +287,23 @@
     setTimeout(() => { if (!U.on && el()) el().classList.remove('vis'); }, 950);
     E.changed();
   }
-  GH.WALL = { up, down, draw, collect, news, tie, look, frame, get on() { return U.on; }, get busy() { return U.busy; }, view: V, open };
+  /* the whole year in one slow look, from the newest note back to the quarry notice */
+  async function tour(c) {
+    if (U.on) return;
+    U.on = true; collect(true); draw();
+    const e = el(), b = $('.wv-b');
+    e.classList.add('vis', 'tour'); $('#root').classList.add('up');
+    snd.fx('chair', 0.9); snd.place(null);
+    frame(['d_alive']); V.z = Math.min(V.z, 0.95); cam(0);
+    await c.wait(3200);
+    const q = $('.kc[data-card="k_quarry"]') || $('.kc');
+    if (q && !c.off) {
+      V.x = q.offsetLeft + q.offsetWidth / 2; V.y = q.offsetTop + q.offsetHeight / 2; V.z = innerWidth < 700 ? 1 : 1.25; cam(8600);
+      b.style.transitionTimingFunction = 'cubic-bezier(0.42, 0, 0.28, 1)';
+    }
+    await c.wait(8900); c.say('They pour at seven.'); await c.wait(3800);
+    c.say(''); e.classList.remove('tour'); down();
+    await c.wait(700);
+  }
+  GH.WALL = { tour, up, down, draw, collect, news, tie, look, frame, get on() { return U.on; }, get busy() { return U.busy; }, view: V, open };
 })();

@@ -14,11 +14,15 @@
  ],
  [
   "Luna moth on a sheet",
-  "Andy Reago & Chrissy McClarren, Wikimedia Commons, CC BY 2.0. Cropped."
+  "Andy Reago & Chrissy McClarren, Wikimedia Commons, CC BY 2.0. Cropped, and recoloured and cut out for the moth that lands on the screen."
  ],
  [
   "Luna moth on bark",
   "Ryan Hagerty, U.S. Fish and Wildlife Service. Public domain."
+ ],
+ [
+  "Phone symbols",
+  "Material Icons by Google, Apache License 2.0."
  ],
  [
   "Everything else",
