@@ -72,7 +72,7 @@ A friend, Eli, is out on his boat. He pulls her out and drives her to the city. 
 | 12:05 AM | Juni's last camcorder tape, from Lantern Night | Why she and Priya fought |
 | 12:40 AM | The lamp flickers and a moth gets in | Her secret account, and what Lowe did |
 | 1:15 AM | The room goes quiet and Juni is "active now" | What's in the photo, and who else is logged in |
-| 2:10 AM | Sam falls asleep at the desk | Who nightjar is, and who was on the dock |
+| 2:10 AM | Sam falls asleep, and dreams about the tape | Who nightjar is, and who was on the dock |
 | 3:05 AM | Strangers find Sam's number | Who was driving, and that Juni is alive |
 | 4:30 AM | The whole wall, end to end | The full order of events, and who to send it to |
 
@@ -111,7 +111,7 @@ js/snd.js, sfx.js   sound
 js/audio.js         list of recordings, with lengths and word timings
 js/photos.js        photo sizes
 js/credits.js       photo and sound credits, shown in the game
-img/                photos, and the camcorder tape (tape.mp4)
+img/                photos, the camcorder tape (tape.mp4) and the dream (dream.mp4)
 audio/              recordings, used when the game is on a website
 audio/local/        the same recordings, used when you open the file directly
 ```

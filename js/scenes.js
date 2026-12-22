@@ -127,15 +127,15 @@
 
   /* 12:05. The last night anyone saw her: Mom's old camcorder, with Juni behind it.
      If the tape can't play, the festival comes back in flash photos instead. */
-  let tape = null;
-  function loadTape() {
-    if (tape) return tape;
-    tape = document.createElement('video');
-    tape.className = 'sx-tape'; tape.preload = 'auto'; tape.playsInline = true; tape.setAttribute('playsinline', ''); tape.src = 'img/tape.mp4'; tape.load();
-    return tape;
+  const reel = {};
+  function video(name) {
+    if (reel[name]) return reel[name];
+    const v = (reel[name] = document.createElement('video'));
+    v.className = 'sx-tape'; v.preload = 'auto'; v.playsInline = true; v.setAttribute('playsinline', ''); v.src = 'img/' + name + '.mp4'; v.load();
+    return v;
   }
-  function playTape(c) {
-    const v = loadTape();
+  function playVideo(c, name) {
+    const v = video(name);
     let good = false;
     return c.until((done) => {
       const end = (ok) => { good = ok; clearInterval(w); v.onended = v.onerror = null; done(); };
@@ -154,17 +154,17 @@
     ROLL.forEach((r) => { const i = new Image(); const d = document.createElement('div'); d.innerHTML = art.scene(r[0]); const s = d.querySelector('img'); if (s) i.src = s.src; });
     const snap = (html, t) => { if (c.off) return; im.innerHTML = html; st.textContent = '’16 10 14   ' + t; fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); GH.sfx.shutter(); };
     snd.music(null, 0, 400);
-    im.hidden = true; c.$('.sx-tv').appendChild(loadTape());
+    im.hidden = true; c.$('.sx-tv').appendChild(video('tape'));
     await c.wait(900);
     if (!c.off) snd.room(0);
     await c.wait(500);
-    if (await playTape(c)) {
-      tape.remove(); im.hidden = false;
+    if (await playVideo(c, 'tape')) {
+      reel.tape.remove(); im.hidden = false;
       await c.wait(1300);
       if (!c.off) st.textContent = '’16 10 14   11:48 PM';
       await c.wait(1300);
     } else {
-      tape.remove(); im.hidden = false;
+      reel.tape.remove(); im.hidden = false;
       snd.bed('place', 'a_fest', 0.9, 600); await c.wait(900);
       for (const [k, t, ms] of ROLL) { snap(art.scene(k), t); await c.wait(ms); }
       snd.bed('place', null, 0, 70);
@@ -197,23 +197,30 @@
     UI().think(E.st.acct === 'juni' ? 'I’m not the only one in here.' : 'That isn’t me.');
     await c.wait(3000);
     music('tense', 70000); setTimeout(() => snd.room(1), 9000);
+    video('dream');
     return c;
   };
 
-  /* 2:10. Sam nods off. */
+  /* 2:10. Sam nods off, and the tape keeps going past the end. */
   SC[4] = async () => {
     const c = stage('sx-lids', '<i class="sx-u"></i><i class="sx-d"></i><div class="sx-dr">' + art.scene('lakeLanterns') + '</div>');
     const lid = (k, ms) => { c.el.style.setProperty('--ms', ms + 'ms'); c.el.style.setProperty('--k', k); };
     const under = (hz, v) => { const x = snd.ctx(); if (!x) return; const f = x.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = hz; c.fx('buzz', v, { chain: [f] }); };
     root().classList.add('slp');
-    c.leave = () => { lid(0, 130); root().classList.remove('slp'); snd.bed('place', null, 0, 200); snd.fx('chair', 1.1); snd.room(1); music('theme'); setTimeout(() => UI().think('I fell asleep.'), 1100); };
+    c.leave = () => { lid(0, 130); root().classList.remove('slp'); snd.bed('place', null, 0, 200); snd.fx('chair', 1.1); snd.room(1); music('theme'); setTimeout(() => { UI().think('I fell asleep.'); if (dreamt) UI().think('That part isn’t on the tape.'); }, 1100); };
+    let dreamt = false;
     snd.music(null, 0, 3000);
     await c.wait(500); lid(0.42, 1000); await c.wait(1300); lid(0.08, 380); await c.wait(1100);
     lid(0.62, 1100); await c.wait(1300); lid(0.3, 600); await c.wait(900);
     if (!c.off) { snd.room(0.2); snd.bed('place', 'a_lake', 0.9, 4000); }
     lid(1, 1500); await c.wait(1900);
-    c.el.classList.add('dream'); await c.wait(2600);
-    under(170, 0.9); await c.wait(2700); under(320, 1.2); await c.wait(2600); under(900, 1.6); await c.wait(1500);
+    const dr = c.$('.sx-dr'), v = calm() ? null : video('dream');
+    if (v) { dr.prepend(v); dr.classList.add('vid'); c.el.classList.add('dream'); snd.bed('place', null, 0, 1500); snd.room(0); dreamt = await playVideo(c, 'dream'); v.remove(); dr.classList.remove('vid'); }
+    if (!dreamt && !c.off) {
+      snd.bed('place', 'a_lake', 0.9, 1500);
+      c.el.classList.add('dream'); await c.wait(2600);
+      under(170, 0.9); await c.wait(2700); under(320, 1.2); await c.wait(2600); under(900, 1.6); await c.wait(1500);
+    }
     c.hush(20); c.el.classList.remove('dream'); snd.bed('place', null, 0, 40);
     c.fx('buzz', 1.7); await c.wait(420);
     lid(1, 0); c.el.classList.add('wake');
@@ -298,6 +305,6 @@
 
   GH.SC = {
     async play(n) { if (cur) { const o = cur; o.skip(); } if (bug && n > 2) bug.end(); if (!SC[n]) return; const c = await SC[n](); setTimeout(() => leave(c), 70); },
-    skip: () => cur && cur.skip(), moth, glyph: g, loadTape, get on() { return !!cur; },
+    skip: () => cur && cur.skip(), moth, glyph: g, video, get on() { return !!cur; },
   };
 })();

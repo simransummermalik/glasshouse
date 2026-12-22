@@ -148,9 +148,8 @@
       const n = (st().tries[id] = (st().tries[id] || 0) + 1);
       let bad = q.order ? L.slice(L.findIndex((k, i) => k !== q.need[i])) : L.filter((k) => !q.need.includes(k));
       const good = L.length - bad.length;
-      if (!q.order && n < 2) bad = L.slice();
       snd.fx('paper', 0.7); drop(id, bad);
-      GH.UI.think(q.order ? 'No. That’s not the order.' : n === 1 ? 'No. That doesn’t hold together.' : good ? (good === 1 ? 'One of those belongs. The rest is guessing.' : 'Part of that’s right.') : 'No.');
+      GH.UI.think(q.order ? 'No. That’s not the order.' : good === 1 ? 'One of those belongs. The rest doesn’t.' : good ? 'Part of that’s right.' : n === 1 ? 'No. That doesn’t hold together.' : 'No.');
       U.busy = false; hint(); E.changed();
       return;
     }

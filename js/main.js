@@ -333,7 +333,7 @@
     last.top = last.dock = last.win = last.head = '';
     GH.sfx.setOn(st().sound);
     snd.room(1);
-    if (st().ch < 1 && !(E.speed && E.speed < 0.5)) setTimeout(GH.SC.loadTape, 6000);   // fetch the tape while there's time
+    if (st().ch < 1 && !(E.speed && E.speed < 0.5)) setTimeout(() => GH.SC.video('tape'), 6000);   // fetch the tape while there's time
     UI.render();
   }
   async function newGame() {
