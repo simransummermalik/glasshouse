@@ -11,7 +11,7 @@
     return {
       v: 1, ch: 0, clock: 23 * 60 + 48, acct: 'sam',
       f: {}, clues: { juni: 1, sam: 1 }, ev: {}, seen: {}, mail: {}, mailRead: {}, tm: {}, unread: {}, wiped: {}, dlg: {}, dlgOn: {}, vars: {},
-      photos: [], solved: {}, tries: {}, hints: {}, sec: {}, tdone: {}, chStarted: { 0: 1 },
+      photos: ['ju_come', 'ju_smile', 'ju_arms'], solved: {}, tries: {}, hints: {}, sec: {}, tdone: {}, chStarted: { 0: 1 },
       routes: { gh: 'home', mail: '', drift: '', photos: '', map: '', book: 'obj' }, app: 'gh',
       played: 0, ending: null, cp: null, sound: true, pick: { ev: {}, rc: {} }, started: false,
     };
@@ -21,7 +21,7 @@
   const st = () => E.st;
 
   /* ---------- time ---------- */
-  const BASE = new Date(2026, 9, 14, 0, 0, 0).getTime();
+  const BASE = new Date(2017, 9, 14, 0, 0, 0).getTime();
   const tcache = {};
   E.parse = (s) => {
     if (s == null) return 0;

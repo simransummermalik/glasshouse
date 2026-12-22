@@ -153,14 +153,14 @@
     }
     if (app === 'mail') return ['mail.halcottmail.com', '/u/0/#inbox' + (r ? '/' + art.hash(r).toString(36) + 'xQ' : '')];
     if (app === 'drift') { const [id, c] = r.split('@'), D = GH.W.drift.find((d) => d.id === id); return ['driftback.org', D ? '/web/' + (D.caps.length ? D.caps[c == null ? D.caps.length - 1 : +c].replace(/\D/g, '') + '00/' : '*/') + D.url : '/']; }
-    return ['maps.openatlas.org', r ? '/place/' + r : '/@44.3098,-71.5488,15z'];
+    return ['maps.openatlas.org', r ? '/place/' + r : '/@44.3154,-71.5446,14z'];
   }
   function browserHtml(app, route) {
     const n = { gh: E.unreadTotal(), mail: E.mailUnread() };
     const title = (k) => (k === 'mail' ? `Inbox (${n.mail + 7}) - s.hale@halcottmail.com` : n[k] ? `(${n[k]}) ${WEB[k]}` : WEB[k]);
     const [host, path] = url(app, route || '');
     return `<div class="br-t">${Object.keys(WEB).map((k) => `<button class="bt ${k === app ? 'on' : ''}" data-act="open" data-arg="${k}"><span class="fav">${art.appIcon(k)}</span><span class="bt-n">${title(k)}</span><span class="bt-x">${ic('close')}</span></button>`).join('')}<button class="bt-p" data-act="nah" aria-label="New tab">${ic('plus')}</button><span class="wc"><i></i><i></i><i></i></span></div>
-      <div class="br-u"><button data-act="hback" aria-label="Back">${ic('back')}</button><button class="off" aria-label="Forward">${ic('fwd')}</button><button data-act="nah" aria-label="Reload">${ic('reload')}</button><div class="br-a">${ic('lock')}<span><b>${host}</b>${esc(path)}</span>${ic('starO')}</div><button data-act="pause" aria-label="Menu">${ic('more')}</button></div>
+      <div class="br-u"><button data-act="hback" aria-label="Back">${ic('back')}</button><button class="off" aria-label="Forward">${ic('fwd')}</button><button data-act="nah" aria-label="Reload">${ic('reload')}</button><div class="br-a">${ic('lock')}<em class="br-sec">Secure</em><span><b>${host}</b>${esc(path)}</span>${ic('starO')}</div><button data-act="pause" aria-label="Menu">${ic('more')}</button></div>
       <div class="br-b">${['Reel 3 cue sheet', 'Longshadow drive', 'freesound', 'HCU Online Banking', 'halcott transit', 'dentist??'].map((x, i) => `<span data-act="nah">${ic(i > 3 ? 'globe' : i === 3 ? 'lock' : i === 2 ? 'sound' : 'file')}${x}</span>`).join('')}</div>`;
   }
   function nativeHtml(app) {
@@ -323,7 +323,7 @@
     $('#shell').hidden = true;
     const has = E.hasSave();
     const found = E.endingsFound();
-    over(`<div class="ti"><header class="ti-bar"><div><b>glasshouse</b><span>Sign Up</span></div></header><div class="ti-m"><div class="ti-l"><h1>See what your neighbors are up to.</h1><div class="ti-p">${art.scene('lakeLanterns')}</div><p class="ti-c">Lantern Night, Wren Hollow NH. Photo: Juni Hale</p></div><div class="ti-r"><div class="ti-box"><div class="ti-u">${art.avatar({ img: 'sam' }, 72)}<span><b>Sam Hale</b><small>${has ? 'Last active tonight' : 'Last login: October 2025'}</small></span></div>${has ? `<button class="btn pri wide" data-act="tcont">Continue as Sam</button><button class="btn wide ${A.ui.newConfirm ? 'warn' : ''}" data-act="tnew">${A.ui.newConfirm ? 'Sure? This erases your saved night.' : 'Start over'}</button>` : `<button class="btn pri wide" data-act="tnew">Continue as Sam</button>`}<button class="ti-sn" data-act="fs"><i class="mi-c${UI.fs ? ' on' : ''}">${UI.fs ? ic('check') : ''}</i>Full screen (best way to play)</button><button class="ti-sn" data-act="sound">${ic(st().sound ? 'sound' : 'mute')}Sound is ${st().sound ? 'on' : 'off'}</button></div>${found.length ? `<div class="ti-box ti-e"><b>Endings found (${found.length} of 4)</b>${found.map((id) => `<span>${esc(S.endings[id].t)}</span>`).join('')}</div>` : ''}<div class="ti-n"><b>About this game.</b> A mystery for one player. A year ago your sister disappeared from a dock on Lake Ashby. Tonight her account posted. Takes an hour or two. Saves as you go. Wear headphones, there are things you can only hear.<br><br>Deals with grief, a missing person, a death and threats of violence. Nothing graphic. Everyone in it is made up.</div></div></div><footer class="ti-f"><span>English (US)</span> <a data-act="credits">Photo credits</a> <span>Privacy</span> <span>Terms</span> <span>Glasshouse © 2026</span></footer></div>`, 'ov-ti');
+    over(`<div class="ti"><header class="ti-bar"><div><b>glasshouse</b><span>Sign Up</span></div></header><div class="ti-m"><div class="ti-l"><h1>See what your neighbors are up to.</h1><div class="ti-p">${art.scene('lakeLanterns')}</div><p class="ti-c">Lantern Night, Wren Hollow NH. Photo: Juni Hale</p></div><div class="ti-r"><div class="ti-box"><div class="ti-u">${art.avatar({ img: 'sam' }, 72)}<span><b>Sam Hale</b><small>${has ? 'Last active tonight' : 'Last login: October 2016'}</small></span></div>${has ? `<button class="btn pri wide" data-act="tcont">Continue as Sam</button><button class="btn wide ${A.ui.newConfirm ? 'warn' : ''}" data-act="tnew">${A.ui.newConfirm ? 'Sure? This erases your saved night.' : 'Start over'}</button>` : `<button class="btn pri wide" data-act="tnew">Continue as Sam</button>`}<button class="ti-sn" data-act="fs"><i class="mi-c${UI.fs ? ' on' : ''}">${UI.fs ? ic('check') : ''}</i>Full screen (best way to play)</button><button class="ti-sn" data-act="sound">${ic(st().sound ? 'sound' : 'mute')}Sound is ${st().sound ? 'on' : 'off'}</button></div>${found.length ? `<div class="ti-box ti-e"><b>Endings found (${found.length} of 4)</b>${found.map((id) => `<span>${esc(S.endings[id].t)}</span>`).join('')}</div>` : ''}<div class="ti-n"><b>About this game.</b> A mystery for one player. A year ago your sister disappeared from a dock on Lake Ashby. Tonight her account posted. Takes an hour or two. Saves as you go. Wear headphones, there are things you can only hear.<br><br>Deals with grief, a missing person, a death and threats of violence. Nothing graphic. Everyone in it is made up.</div></div></div><footer class="ti-f"><span>English (US)</span> <a data-act="credits">Photo credits</a> <span>Privacy</span> <span>Terms</span> <span>Glasshouse © 2017</span></footer></div>`, 'ov-ti');
   }
   UI.fs = matchMedia('(hover: hover) and (min-width: 900px)').matches;
   const goFs = () => { if (UI.fs && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); };
@@ -379,6 +379,7 @@
   UI.call = async (k) => {
     if (k !== 'threat') return;
     if (E.speed && E.speed < 0.5) { E.act(['mail', 'm_threat']); return; }
+    snd.load('v_threat');
     const yes = await ring({ name: 'No Caller ID', num: 'Unknown number', limit: 30000 });
     if (yes) {
       const L = GH.W.mail.m_threat.lines, at = [1.5, 4.6, 7.4, 10.4, 13.6];
@@ -406,6 +407,7 @@
   };
   /* She calls. This time you can answer. */
   async function incoming(c) {
+    S.call(c).forEach((x) => snd.load(x.v));
     setTimeout(() => UI.think('It’s ringing.'), 1200);
     await ring({ name: 'LUCKY STAR LNDRMT', num: '(603) 555-0190 · Halcott, NH', no: 'No. Not this time.' });
     const o = over('<div class="io ph1"><div class="ph1-t">Lucky Star Laundromat <span>0:00</span></div><div class="io-l"></div><div class="ph1-o"></div></div>', 'ov-io');
@@ -442,7 +444,7 @@
     const stats = `<div class="en-st"><div><b>${E.fmtClock(E.parse(en.at))}</b><span>Case sent</span></div><div><b>${nDed}/${S.ded.length}</b><span>Deductions</span></div><div><b>${nEv}/${nEvAll}</b><span>Evidence</span></div><div><b>${nSec}/${nSecAll}</b><span>Secrets</span></div></div>`;
     const ends = `<div class="en-e"><h3>Endings</h3><ul>${Object.keys(S.endings).map((id) => `<li class="${found.includes(id) ? 'got' : ''} ${id === en.id ? 'now' : ''}">${found.includes(id) ? esc(S.endings[id].t) : '???'}</li>`).join('')}</ul></div>`;
     const secs = `<div class="en-e"><h3>Secrets</h3><ul class="sec">${Object.keys(S.secrets).map((id) => `<li class="${st().sec[id] ? 'got' : ''}" title="${st().sec[id] ? esc(S.secrets[id][1]) : ''}">${st().sec[id] ? esc(S.secrets[id][0]) : '???'}</li>`).join('')}</ul></div>`;
-    over(`<div class="en"><div class="en-art">${art.scene(D.scene)}</div><div class="en-sc"><div class="en-in"><small>Ending ${Object.keys(S.endings).indexOf(en.id) + 1} of 4</small><h1>${esc(D.t)}</h1>${ps.map((p, i) => `<p class="en-p" style="--d:${i}">${esc(p)}</p>`).join('')}<div class="en-x" style="--d:${ps.length}">${stats}${ends}${secs}<div class="en-a">${st().cp ? `<button class="btn pri" data-act="retry">Go back to 4:30 AM and choose again</button>` : ''}<button class="btn" data-act="totitle">Title screen</button></div><p class="fine">Thank you for looking hard enough.</p></div></div></div></div>`, 'ov-en');
+    over(`<div class="en"><div class="en-art">${art.scene(D.scene)}</div><div class="en-sc"><div class="en-in"><small>Ending ${Object.keys(S.endings).indexOf(en.id) + 1} of 4</small><h1>${esc(D.t)}</h1>${ps.map((p, i) => `<p class="en-p" style="--d:${i}">${esc(p)}</p>`).join('')}${D.pic ? `<figure class="en-ph" style="--d:${ps.length}">${art.scene(D.pic[0])}<figcaption><b>${esc(D.pic[2])}</b><span>${esc(D.pic[1])}</span></figcaption></figure>` : ''}<div class="en-x" style="--d:${ps.length + (D.pic ? 1.5 : 0)}">${stats}${ends}${secs}<div class="en-a">${st().cp ? `<button class="btn pri" data-act="retry">Go back to 4:30 AM and choose again</button>` : ''}<button class="btn" data-act="totitle">Title screen</button></div><p class="fine">Thank you for looking hard enough.</p></div></div></div></div>`, 'ov-en');
     GH.sfx.chapter();
   };
 

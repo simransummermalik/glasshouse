@@ -51,10 +51,10 @@
     if (!img) return '';
     if (img.startsWith('doc:')) return `<div class="docwrap ${cls}">${art.doc(img.slice(4))}</div>`;
     const I = W.img[img];
-    return art.scene(I ? I.s : img, cls);
+    return art.scene((I && I.s) || img, cls);
   }
   A.media = media;
-  const shape = (img) => { if (!img || img.startsWith('doc:')) return ''; const I = W.img[img]; return ` style="aspect-ratio:${art.ratio(I ? I.s : img).toFixed(4)}"`; };
+  const shape = (img) => { if (!img || img.startsWith('doc:')) return ''; const I = W.img[img]; return ` style="aspect-ratio:${art.ratio((I && I.s) || img).toFixed(4)}"`; };
   function titleFor(id) {
     if (W.img[id] && W.img[id].title) return W.img[id].title;
     const p = W.posts.find((x) => x.img === id || (x.imgs || []).includes(id));
@@ -175,11 +175,12 @@
   function side() {
     const a = st().acct, h = Math.floor(st().clock / 60);
     const pym = (a === 'sam' ? ['kim', 'eli', 'coach'] : ['ash', 'dale', 'quinn']).map((id) => `<div class="pym">${av(id, 40)}<div><b class="lnk" data-act="prof" data-arg="${id}">${esc(nm(id))}</b><small>${id === 'kim' ? 4 : id === 'quinn' ? 2 : 11} mutual neighbors</small><button data-act="follow">${ic('users')}Add neighbor</button></div></div>`).join('');
-    return `<aside class="gh-side"><div class="bx sd-ev">${ic('cal')}<span><b>Lantern Night 2026</b> was ${st().clock < 1440 + 0 && h < 24 ? 'today' : 'yesterday'}. 214 people went.</span></div>
+    return `<aside class="gh-side"><div class="bx sd-ev">${ic('cal')}<span><b>Lantern Night 2017</b> was ${st().clock < 1440 + 0 && h < 24 ? 'today' : 'yesterday'}. 214 people went.</span></div>
+      <div class="bx sd-ev"><span class="cake">🎂</span><span>${st().clock < 1440 ? '<b>Marge Pelletier</b> and <b>1 other</b> have birthdays today' : 'It’s <b>Dale Cusack’s</b> birthday today'}.</span></div>
       <div class="bx"><h3>Trending in Wren Hollow</h3>${trending().map(([t, d]) => `<button class="sd-t" data-act="srch" data-arg="${esc(t)}"><b>${esc(t)}</b><span>${d}</span></button>`).join('')}</div>
       <div class="bx"><h3>Sponsored <a data-act="nah">Create ad</a></h3>${ad(a === 'sam' ? 0 : 1)}${ad(2)}</div>
       <div class="bx"><h3>People you may know <a data-act="nah">See all</a></h3>${pym}</div>
-      <div class="sd-f"><a>English (US)</a> · <a>Español</a> · <a>Français</a><br><a>Privacy</a> · <a>Terms</a> · <a>Advertising</a> · <a>Ad Choices</a> · <a>Cookies</a> · <a>Careers</a> · <a>More</a><br>Glasshouse © 2026</div></aside>`;
+      <div class="sd-f"><a>English (US)</a> · <a>Español</a> · <a>Français</a><br><a>Privacy</a> · <a>Terms</a> · <a>Advertising</a> · <a>Ad Choices</a> · <a>Cookies</a> · <a>Careers</a> · <a>More</a><br>Glasshouse © 2017</div></aside>`;
   }
   /* who's awake */
   function chat() {
@@ -188,6 +189,27 @@
     const till = { diane: 9999, bex: 1530, kev: 1490, tyler: 1900, terri: 1900, ash: 1475, rita: 1470, marge: 1450, dale: 1900, coach: 1445, gwen: 1500 };
     return `<aside class="gh-chat"><h4>Contacts</h4>${on.map((id) => { const o = h < till[id]; const m = h - till[id]; const th = Object.keys(W.threads).find((k) => W.threads[k].with === id && owns(k) && E.threadMsgs(k).length); return `<button data-act="${th ? 'go' : 'prof'}" data-arg="${th ? 'inbox/' + th : id}">${av(id, 26, false)}<span>${esc(nm(id))}</span>${o ? '<i></i>' : `<small>${m < 60 ? Math.max(1, m) + 'm' : Math.floor(m / 60) + 'h'}</small>`}</button>`; }).join('')}</aside>`;
   }
+
+  /* ---------- reactions ---------- */
+  const EYE = '<circle cx="5.3" cy="6.6" r="1" fill="#5a3b0b"/><circle cx="10.7" cy="6.6" r="1" fill="#5a3b0b"/>';
+  const RX = {
+    like: ['Like', '<path fill="#fff" d="M3.6 7.3h1.9v5H3.6zM6.3 7.4l1.9-4.1c.8 0 1.3.6 1.2 1.4L9.1 6.6h2.7c.7 0 1.2.6 1 1.3l-.9 3.5c-.1.6-.6.9-1.2.9H6.3z"/>'],
+    love: ['Love', '<path fill="#fff" d="M8 12.3 4.3 8.7C2.9 7.3 3.5 4.8 5.5 4.6c1-.1 1.9.4 2.5 1.3.6-.9 1.5-1.4 2.5-1.3 2 .2 2.6 2.7 1.2 4.1z"/>'],
+    haha: ['Haha', '<path d="M3.8 5.6 6.3 6.7 3.8 7.7M12.2 5.6 9.7 6.7l2.5 1" fill="none" stroke="#5a3b0b" stroke-width="1"/><path d="M4 8.9h8c0 2.4-1.7 4-4 4s-4-1.6-4-4z" fill="#5a3b0b"/><path d="M5.7 12.1c.6-.7 1.4-1 2.3-1s1.7.3 2.3 1c-.7.5-1.5.8-2.3.8s-1.6-.3-2.3-.8z" fill="#ee4d5e"/>'],
+    wow: ['Wow', EYE + '<ellipse cx="8" cy="11" rx="1.7" ry="2.2" fill="#5a3b0b"/><path d="M4.3 4.4c.5-.5 1.2-.7 1.9-.5M11.7 4.4c-.5-.5-1.2-.7-1.9-.5" stroke="#5a3b0b" stroke-width=".7" fill="none"/>'],
+    sad: ['Sad', EYE + '<path d="M5.6 11.9c.6-1 1.4-1.5 2.4-1.5s1.8.5 2.4 1.5" fill="none" stroke="#5a3b0b" stroke-width="1"/><path d="M11.6 8.3c.9 1.2 1.3 1.9 1.3 2.5a1.3 1.3 0 0 1-2.6 0c0-.6.4-1.3 1.3-2.5z" fill="#4aa3e0"/>'],
+    angry: ['Angry', '<path d="M3.7 5.3 6.7 6.6M12.3 5.3 9.3 6.6" stroke="#5a1f0b" stroke-width="1"/><circle cx="5.5" cy="7.7" r=".95" fill="#5a1f0b"/><circle cx="10.5" cy="7.7" r=".95" fill="#5a1f0b"/><path d="M6 11.6h4" stroke="#5a1f0b" stroke-width="1.1"/>'],
+  };
+  const rx = (k) => `<span class="rx rx-${k}"><svg viewBox="0 0 16 16" aria-hidden="true">${RX[k][1]}</svg></span>`;
+  const rxOf = (p) => {
+    if (E.parse(p.t) < E.parse('2016-02-24 09:00')) return ['like'];   // there was only one button back then
+    if (p.id === 'j_new') return ['sad', 'wow', 'love'];
+    const t = (p.text || '').toLowerCase();
+    if (p.by === 'terri') return ['wow', 'like', 'angry'];
+    if (/drown|missing|goodnight|please|vigil|hated mornings|come home|two years|remember|search|20th|loved|gone/.test(t) || ['diane', 'lucia', 'junifiles'].includes(p.by)) return ['sad', 'love', 'like'];
+    if (/lol|haha|cat|minutes|sold|grandm|kevin|free/.test(t) || ['kev', 'tyler', 'ash', 'dale', 'marge'].includes(p.by)) return ['like', 'haha', 'love'];
+    return ['like', 'love'];
+  };
 
   /* ---------- posts ---------- */
   const likers = (p, liked) => {
@@ -215,11 +237,14 @@
     const ncm = Math.max(alive(p).ncm, cms.length);
     const liked = ui.liked[id];
     const via = p.via ? ` <span class="via">${ic('fwd')}</span> <b>${esc(p.via)}</b>` : p.grp ? ` <span class="via">${ic('fwd')}</span> <b data-act="go" data-arg="g/${p.grp}">${esc(W.groups[p.grp].n)}</b>` : '';
-    const head = `<header class="pc-h">${av(by, 40)}<div class="pc-who"><div class="pc-n"><b data-act="prof" data-arg="${by}">${esc(nm(by))}</b>${vf(by)}${via}${p.imgs ? ` added ${p.imgs.length} new photos` : ''}${p.loc ? ` <span>is at</span> <b class="n">${esc(p.loc)}</b>` : ''}${p.loc || p.imgs ? '.' : ''}</div><div class="pc-sub"><span class="lnk" data-act="post" data-arg="${id}">${when(p.t)}</span> · ${ic(P(by).priv ? 'lock' : p.grp ? 'users' : 'globe')}${p.pin ? ' · Pinned' : ''}</div></div><button class="pc-x" data-act="nah" aria-label="More">${ic('more')}</button></header>`;
+    const head = `<header class="pc-h">${av(by, 40)}<div class="pc-who"><div class="pc-n"><b data-act="prof" data-arg="${by}">${esc(nm(by))}</b>${vf(by)}${via}${p.imgs ? ` added ${p.imgs.length} new photos` : ''}${p.loc ? ` <span>is at</span> <b class="n">${esc(p.loc)}</b>` : ''}${p.loc || p.imgs ? '.' : ''}</div><div class="pc-sub"><span class="lnk" data-act="post" data-arg="${id}" title="${E.fmtFull(E.parse(p.t))}">${when(p.t)}</span> · ${ic(P(by).priv ? 'lock' : p.grp ? 'users' : 'globe')}${p.pin ? ' · Pinned' : ''}</div></div><button class="pc-x" data-act="nah" aria-label="More">${ic('more')}</button></header>`;
+    const seenBy = !detail && !p.grp && (W.pages.includes(by) || by === 'terri') && art.hash(id) % 5 < 3 ? [...new Set((p.cm || []).filter((c) => P(c[0]) && c[0] !== by && !c[3]).map((c) => c[0]))].slice(0, 2) : [];
+    const story = seenBy.length ? `<div class="pc-s">${seenBy.map((x) => `<b data-act="prof" data-arg="${x}">${esc(nm(x))}</b>`).join(' and ')} commented on this.</div>` : '';
+    if (p.link && !m) m = `<div class="lc" data-act="nah"><div class="lc-i">${art.scene(p.link.img)}</div><div class="lc-b"><b>${esc(p.link.t)}</b><span>${esc(p.link.x)}</span><small>${esc(p.link.d)}</small></div></div>`;
     const openImg = p.imgs ? p.imgs[Math.min(ui.gal[id] || 0, p.imgs.length - 1)] : p.img;
     const lk = likers(p, liked);
-    const counts = lk || ncm ? `<div class="pc-k">${lk ? `<span class="lkd">${ic('heartFill')}</span><span class="lkn">${lk}</span>` : ''}${ncm ? `<button data-act="post" data-arg="${id}">${short(ncm)} comment${ncm > 1 ? 's' : ''}</button>` : ''}</div>` : '';
-    const acts = `<div class="pc-a"><button class="pa ${liked ? 'liked' : ''}" data-act="like" data-arg="${id}">${ic(liked ? 'heartFill' : 'heart')}Like</button><button class="pa" data-act="post" data-arg="${id}">${ic('comment')}Comment</button>${openImg ? `<button class="pa open" data-act="photo" data-arg="${openImg}" title="Save a copy and open it in Photos">${ic('photo')}Open in Photos</button>` : `<button class="pa" data-act="nah">${ic('share')}Share</button>`}</div>`;
+    const counts = lk || ncm ? `<div class="pc-k">${lk ? `<span class="rxs">${[...new Set([...(liked ? [liked] : []), ...rxOf(p)])].slice(0, alive(p).likes > 12 ? 3 : 1).map(rx).join('')}</span><span class="lkn">${lk}</span>` : ''}${ncm ? `<button data-act="post" data-arg="${id}">${short(ncm)} comment${ncm > 1 ? 's' : ''}</button>` : ''}</div>` : '';
+    const acts = `<div class="pc-a"><span class="pa-w"><button class="pa ${liked ? 'liked lk-' + liked : ''}" data-act="like" data-arg="${id}">${liked && liked !== 'like' ? rx(liked) : `<svg class="thumb" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.8 6.8h2.8v7H1.8zM5.9 13.2V7l2.7-5.1c1 0 1.6.8 1.4 1.8l-.5 2.7h3.7c.9 0 1.5.8 1.3 1.7l-1.1 4.1c-.2.7-.7 1.1-1.4 1.1H5.9z"/></svg>`}${liked ? RX[liked][0] : 'Like'}</button><span class="rxp">${Object.keys(RX).map((k) => `<button data-act="rx" data-arg="${id}|${k}" title="${RX[k][0]}">${rx(k)}</button>`).join('')}</span></span><button class="pa" data-act="post" data-arg="${id}">${ic('comment')}Comment</button>${openImg ? `<button class="pa open" data-act="photo" data-arg="${openImg}" title="Save a copy and open it in Photos">${ic('photo')}Open in Photos</button>` : `<button class="pa" data-act="nah">${ic('share')}Share</button>`}</div>`;
     const big = !m && !detail && (p.text || '').length < 85 && !/\n/.test(p.text || '');
     const text = p.text ? `<div class="pc-t${big ? ' big' : ''}">${rich(p.text)}</div>` : '';
     const show = detail ? cms : cms.slice(0, 2);
@@ -228,13 +253,13 @@
     const busy = detail && p.id === 'j_new' && st().clock < 1700 ? '<div class="cm-ty"><span class="dots"><i></i><i></i><i></i></span>Someone is typing a comment…</div>' : '';
     const write = `${busy}<div class="cm-w">${av(st().acct, 32, false)}<button data-act="nocm">Write a comment…</button></div>`;
     const au = p.aud ? `<div class="pc-au">${p.audT ? `<b>${esc(p.audT)}</b>` : ''}${player(p.aud)}</div>` : '';
-    return `<article class="pc bx${detail ? ' detail' : ''}" data-seen="post:${id}">${head}${text}${m}${au}${counts}${acts}<div class="pc-cms">${extra}${show.map((c) => cmt(c)).join('')}${more}${write}</div></article>`;
+    return `<article class="pc bx${detail ? ' detail' : ''}" data-seen="post:${id}">${story}${head}${text}${m}${au}${counts}${acts}<div class="pc-cms">${extra}${show.map((c) => cmt(c)).join('')}${more}${write}</div></article>`;
   }
   function cmt(c) {
     const [by, text, t, flag] = c;
     if (flag === 'gone') return `<div class="cm x">${av(by, 32)}<div class="cm-b"><b>${esc(nm(by))}</b> <i>This comment was deleted.</i></div></div>`;
     if (flag === 'hidden') return `<div class="cm x"><span class="av ph" style="--s:32px"></span><div class="cm-b"><i>This comment was hidden by an admin.</i></div></div>`;
-    return `<div class="cm">${av(by, 32)}<div class="cm-b"><b class="lnk" ${P(by) ? `data-act="prof" data-arg="${by}"` : 'data-act="nah"'}>${esc(nm(by))}</b> ${rich(text)}<div class="cm-f"><a data-act="nah">Like</a> · <a data-act="nah">Reply</a>${t ? ` · ${when(t)}` : ''}</div></div></div>`;
+    return `<div class="cm">${av(by, 32)}<div class="cm-b"><b class="lnk" ${P(by) ? `data-act="prof" data-arg="${by}"` : 'data-act="nah"'}>${esc(nm(by))}</b> ${rich(text)}<div class="cm-f"><a data-act="nah">Like</a> · <a data-act="nah">Reply</a>${(art.hash(text + by) % 9) < 4 ? ` · <span class="cm-l">${rx('like')}${(art.hash(by + text) % 19) + 1}</span>` : ''}${t ? ` · ${when(t)}` : ''}</div></div></div>`;
   }
   function adPost(i) {
     const [im, t, u, x] = ADS[i % ADS.length];
@@ -253,7 +278,7 @@
     if (top) ps = [top, ...ps.filter((p) => p !== top)];
     const first = nm(a).split(' ')[0];
     const comp = `<div class="bx cp"><div class="cp-t"><b>${ic('pencil')}Create Post</b><span data-act="nocm">${ic('photo')}Photo/Video</span><span data-act="nocm">${ic('pin')}Check in</span></div><div class="cp-b">${av(a, 40)}<button data-act="nocm">What’s going on, ${esc(first)}?</button></div></div>`;
-    const hello = a === 'juni' ? `<div class="bx banner">${ic('info')}<span>You’re logged in as <b>Juni Hale</b>. Last login before tonight: October 14, 2025.</span></div>` : '';
+    const hello = a === 'juni' ? `<div class="bx banner">${ic('info')}<span>You’re logged in as <b>Juni Hale</b>. Last login before tonight: October 14, 2016.</span></div>` : '';
     const out = ps.map((p) => postCard(p));
     if (out.length > 3) out.splice(3, 0, adPost(a === 'sam' ? 1 : 0));
     if (out.length > 11) out.splice(11, 0, adPost(2));
@@ -287,6 +312,29 @@
     if (posts.length) out += `<div class="sr-h">Posts</div><div class="feed">${posts.map((p) => postCard(p)).join('')}</div>`;
     return out;
   }
+
+  /* ---------- rest the mouse on a name ---------- */
+  (function () {
+    let t = 0, el = null, on = '', src = null;
+    const hide = () => { clearTimeout(t); if (el) el.remove(); el = null; on = ''; };
+    document.addEventListener('mouseover', (e) => {
+      if (el && el.contains(e.target)) { clearTimeout(t); return; }
+      const n = e.target.closest && e.target.closest('.gh [data-act="prof"]');
+      if (!n || n.closest('.gb-ta, .gh-chat, .g9')) { if (el) { clearTimeout(t); t = setTimeout(hide, 220); } return; }
+      const id = n.dataset.arg; if (id === on && el) { clearTimeout(t); return; }
+      clearTimeout(t);
+      t = setTimeout(() => {
+        const p = P(id); if (!p || gone(id) || !n.isConnected) return;
+        hide(); on = id; src = n; el = document.createElement('div'); el.className = 'hc';
+        const mut = friendsOf(id).filter((f) => f !== st().acct && P(f).av && P(f).av.img).slice(0, 5);
+        el.innerHTML = `<div class="hc-c">${p.cover ? art.scene(p.cover) : ''}<b>${esc(p.n)}</b></div><span class="hc-a">${art.avatar(p.av, 92)}</span><div class="hc-b">${(p.at || []).slice(0, 1).map((x) => `<div>${ic(x[0])}<span>${x[1]}</span></div>`).join('')}${p.bio ? `<div>${ic('info')}<span>${esc(p.bio)}</span></div>` : ''}${p.loc ? `<div>${ic('home')}<span>Lives in <b>${esc(p.loc)}</b></span></div>` : ''}<div>${ic('users')}<span>${num(p.nb)} neighbors</span></div>${mut.length ? `<div class="hc-m">${mut.map((f) => art.avatar(P(f).av, 26)).join('')}</div>` : ''}</div>`;
+        document.body.appendChild(el);
+        const r = n.getBoundingClientRect(), h = el.offsetHeight; el.style.left = Math.max(8, Math.min(innerWidth - 338, r.left)) + 'px'; el.style.top = (r.bottom + h + 14 > innerHeight - 44 ? Math.max(8, r.top - h - 8) : r.bottom + 8) + 'px';
+      }, 420);
+    });
+    A.hcCheck = () => { if (el && !src.isConnected) hide(); };
+    document.addEventListener('pointerdown', hide, true); document.addEventListener('wheel', hide, { passive: true });
+  })();
 
   /* ---------- the rest of the menu ---------- */
   const mini = (p, note) => { const im = p.img || (p.imgs && p.imgs[0]); return `<div class="sv"><button class="sv-i" data-act="post" data-arg="${p.id}">${im ? media(im) : av(p.by, 64, false)}</button><div><b class="lnk" data-act="post" data-arg="${p.id}">${esc((p.text || '').slice(0, 110))}${(p.text || '').length > 110 ? '…' : ''}</b><small>Post by ${esc(nm(p.by))} · ${when(p.t).replace(/ at .*/, '')}</small><small>${note}</small></div></div>`; };
@@ -331,15 +379,15 @@
       const p = POST.j_new;
       p.cm.forEach((c) => items.push({ t: E.parse(c[2]), by: c[0], x: `commented on your post: “${c[1]}”`, r: 'post/j_new' }));
       items.push({ t: E.parse(p.t) + 4 * 60000, by: 'priya', x: `and ${num(p.likes - 1)} others reacted to your post.`, r: 'post/j_new' });
-      items.push({ t: E.parse('2025-10-17 22:10'), by: 'kev', x: 'commented on your post: “come home juni”', r: 'post/j_lg' });
-      items.push({ t: E.parse('2025-10-16 08:02'), by: 'bex', x: 'commented on your post: “the last photo of her. i can’t”', r: 'post/j_lg' });
-      items.push({ t: E.parse('2025-10-14 21:43'), by: 'priya', x: 'commented on your post: “my HAIR. delete this (love you)”', r: 'post/j_lg' });
+      items.push({ t: E.parse('2016-10-17 22:10'), by: 'kev', x: 'commented on your post: “come home juni”', r: 'post/j_lg' });
+      items.push({ t: E.parse('2016-10-16 08:02'), by: 'bex', x: 'commented on your post: “the last photo of her. i can’t”', r: 'post/j_lg' });
+      items.push({ t: E.parse('2016-10-14 21:43'), by: 'priya', x: 'commented on your post: “my HAIR. delete this (love you)”', r: 'post/j_lg' });
     } else {
-      items.push({ t: E.parse('2026-10-14 23:30'), by: 'juni', x: 'posted for the first time in a year.', r: 'post/j_new' });
-      items.push({ t: E.parse('2026-10-13 08:20'), by: 'rita', x: 'shared Marge Pelletier’s post: “MISSING: Oreo.”', r: 'post/x_cat' });
-      items.push({ t: E.parse('2026-10-09 09:00'), by: 'town', x: 'posted an update: “REMINDERS FOR LANTERN NIGHT”', r: 'post/x_town' });
-      items.push({ t: E.parse('2026-03-14 18:00'), by: 'diane', x: 'mentioned you in a post.', r: 'post/d_mar' });
-      items.push({ t: E.parse('2025-08-15 09:20'), by: 'juni', x: 'replied to your post: “they deserve it”', r: 'post/s_boxes' });
+      items.push({ t: E.parse('2017-10-14 23:30'), by: 'juni', x: 'posted for the first time in a year.', r: 'post/j_new' });
+      items.push({ t: E.parse('2017-10-13 08:20'), by: 'rita', x: 'shared Marge Pelletier’s post: “MISSING: Oreo.”', r: 'post/x_cat' });
+      items.push({ t: E.parse('2017-10-09 09:00'), by: 'town', x: 'posted an update: “REMINDERS FOR LANTERN NIGHT”', r: 'post/x_town' });
+      items.push({ t: E.parse('2017-03-14 18:00'), by: 'diane', x: 'mentioned you in a post.', r: 'post/d_mar' });
+      items.push({ t: E.parse('2016-08-15 09:20'), by: 'juni', x: 'replied to your post: “they deserve it”', r: 'post/s_boxes' });
     }
     W.live.forEach((l) => items.push({ t: E.parse(l.at), by: l.by, x: l.x, r: l.r }));
     items = items.filter((i) => i.t <= E.now()).sort((x, y) => y.t - x.t);
@@ -379,9 +427,11 @@
     else body = `<div class="feed">${posts.map((x) => postCard(x)).join('')}</div>`;
     const grp = p.grp && W.groups[p.grp] ? `<button class="in-r" data-act="go" data-arg="g/${p.grp}">${ic('users')}<span>Group: <b>${esc(W.groups[p.grp].n)}</b> (${num(W.groups[p.grp].members)} members)</span></button>` : '';
     const row = (i, x) => `<div class="in-r">${ic(i)}<span>${x}</span></div>`;
-    const intro = isGone ? '' : `<div class="bx itr"><h3>Intro</h3>${p.bio ? `<p>${esc(p.bio)}</p>` : ''}${p.loc ? row('home', `Lives in <b>${esc(p.loc)}, NH</b>`) : ''}${row('users', `<b>${num(p.nb)}</b> neighbors, following <b>${num(p.fw)}</b>`)}${p.joined ? row('clock', esc(p.joined)) : ''}${grp}${p.note ? `<div class="pf-note">${esc(p.note)}</div>` : ''}</div>`;
+    const intro = isGone ? '' : `<div class="bx itr"><h3>Intro</h3>${p.bio ? `<p>${esc(p.bio)}</p>` : ''}${(p.at || []).map((x) => row(x[0], x[1])).join('')}${p.loc ? row('home', `Lives in <b>${esc(p.loc)}, NH</b>`) : ''}${row('users', `<b>${num(p.nb)}</b> neighbors, following <b>${num(p.fw)}</b>`)}${p.joined ? row('clock', esc(p.joined)) : ''}${grp}${p.note ? `<div class="pf-note">${esc(p.note)}</div>` : ''}</div>`;
     const pbox = !locked && pics.length > 2 && tab === 'posts' ? `<div class="bx itr"><h3>Photos <a data-act="ptab" data-arg="${id}|photos">See all</a></h3><div class="g9">${pics.slice(0, 9).map((x) => `<button data-act="post" data-arg="${x.id}">${media(x.img || x.imgs[0])}</button>`).join('')}</div></div>` : '';
-    return `<div class="pf"><div class="bx pf-top">${cover}<div class="pf-row">${avHtml}<h1>${esc(nm(id))}${vf(id)}${p.priv ? ic('lock', 'lk') : ''}<small>@${esc(hd(id))}</small></h1><div class="pf-btns">${btns}</div></div>${tabs}</div><div class="pf-c"><div class="pf-l">${intro}${pbox}</div><div class="pf-r">${body}</div></div></div>`;
+    const nbs = !locked && !isGone && tab === 'posts' && !W.pages.includes(id) ? friendsOf(id).filter((f) => P(f).av && P(f).av.img).slice(0, 9) : [];
+    const nbox = nbs.length > 2 ? `<div class="bx itr"><h3>Neighbors <em>${num(p.nb)}</em><a data-act="ptab" data-arg="${id}|friends">See all</a></h3><div class="g9 nbs">${nbs.map((f) => `<button data-act="prof" data-arg="${f}">${art.avatar(P(f).av, 100)}<span>${esc(nm(f))}</span></button>`).join('')}</div></div>` : '';
+    return `<div class="pf"><div class="bx pf-top">${cover}<div class="pf-row">${avHtml}<h1>${esc(nm(id))}${vf(id)}${p.priv ? ic('lock', 'lk') : ''}<small>@${esc(hd(id))}</small></h1><div class="pf-btns">${btns}</div></div>${tabs}</div><div class="pf-c"><div class="pf-l">${intro}${pbox}${nbox}</div><div class="pf-r">${body}</div></div></div>`;
   }
   const TOWN = ['diane', 'priya', 'bex', 'kev', 'gwen', 'eli', 'caleb', 'lowe', 'tyler', 'marge', 'dale', 'ash', 'coach', 'rita', 'kim', 'hank', 'richard', 'abbott'];
   function friendsOf(id) {
@@ -483,7 +533,7 @@
   function settings(sub) {
     const a = st().acct;
     if (a !== 'juni') {
-      return `<div class="gh-hd"><h1>Settings</h1></div><div class="set"><div class="set-card"><div class="set-r"><span>Account</span><b>@samhale</b></div><div class="set-r"><span>Email</span><b>s.hale@halcottmail.com</b></div><div class="set-r"><span>Recovery contact for</span><b>@juniper.hale</b></div><div class="set-r"><span>Member since</span><b>2012</b></div></div><p class="fine">Recovery contacts receive password resets for accounts that name them.</p></div>`;
+      return `<div class="gh-hd"><h1>Settings</h1></div><div class="set"><div class="set-card"><div class="set-r"><span>Account</span><b>@samhale</b></div><div class="set-r"><span>Email</span><b>s.hale@halcottmail.com</b></div><div class="set-r"><span>Recovery contact for</span><b>@juniper.hale</b></div><div class="set-r"><span>Member since</span><b>2003</b></div></div><p class="fine">Recovery contacts receive password resets for accounts that name them.</p></div>`;
     }
     if (sub === 'sched') return schedPage();
     if (sub === 'sec') return securityPage();
@@ -495,7 +545,7 @@
   }
   function schedPage() {
     E.view('sched', () => E.clue('oct13'));
-    return `${back('Posts & scheduling')}<div class="set"><h3>Scheduled posts</h3><div class="set-card sch"><div class="sch-img">${art.scene('lakeLanterns')}</div><div class="sch-b"><div class="sch-t">“you didn’t look hard enough.”</div><dl><dt>Created</dt><dd>Oct 13, 2025 · 11:58 PM</dd><dt>Scheduled for</dt><dd>Oct 14, 2026 · 11:30 PM</dd><dt>Created on</dt><dd>iPhone 11</dd><dt>Status</dt><dd class="ok">Published</dd></dl></div></div><h3>Drafts</h3><div class="set-card"><div class="set-r"><span>No drafts.</span></div></div><p class="fine">Scheduled posts publish on time even if you’re signed out. You can schedule a post up to one year ahead.</p></div>`;
+    return `${back('Posts & scheduling')}<div class="set"><h3>Scheduled posts</h3><div class="set-card sch"><div class="sch-img">${art.scene('lakeLanterns')}</div><div class="sch-b"><div class="sch-t">“you didn’t look hard enough.”</div><dl><dt>Created</dt><dd>Oct 13, 2016 · 11:58 PM</dd><dt>Scheduled for</dt><dd>Oct 14, 2017 · 11:30 PM</dd><dt>Created on</dt><dd>iPhone 6s</dd><dt>Status</dt><dd class="ok">Published</dd></dl></div></div><h3>Drafts</h3><div class="set-card"><div class="set-r"><span>No drafts.</span></div></div><p class="fine">Scheduled posts publish on time even if you’re signed out. You can schedule a post up to one year ahead.</p></div>`;
   }
   function securityPage() {
     const phoneOn = st().ch >= 3 && !E.has('session_killed');
@@ -503,11 +553,11 @@
     const sent = st().mail.m_code1 != null;
     let phone = '';
     if (phoneOn) {
-      phone = `<div class="ses warn"><span class="ses-i">${ic('wifi')}</span><div class="ses-b"><b>Juni’s iPhone</b><span>Wren Hollow, NH · 44.3071, −71.5502</span><span class="live"><i></i>Active now</span></div>${sent ? '' : `<button class="btn" data-act="signOutPhone">Sign out</button>`}</div>`;
+      phone = `<div class="ses warn"><span class="ses-i">${ic('wifi')}</span><div class="ses-b"><b>Juni’s iPhone</b><span>Wren Hollow, NH · <a class="lnk" data-act="place" data-arg="sheriffoffice" title="Open in Maps">44.3071, −71.5502</a></span><span class="live"><i></i>Active now</span></div>${sent ? '' : `<button class="btn" data-act="signOutPhone">Sign out</button>`}</div>`;
       if (sent) phone += `<div class="code"><span>We emailed a 6-digit code to <b>s•••@halcottmail.com</b>. Enter it to sign this device out.</span><div class="lg-f"><input inputmode="numeric" maxlength="7" placeholder="000 000" data-keep="code" data-in="code" data-enter="code" value="${esc(ui.code)}" autocomplete="one-time-code"><button class="btn pri" data-act="code">Confirm</button></div>${ui.codeErr ? `<div class="err">That code isn’t right.</div>` : ''}</div>`;
     } else if (E.has('session_killed')) phone = `<div class="ses off"><span class="ses-i">${ic('wifi')}</span><div class="ses-b"><b>Juni’s iPhone</b><span>Signed out by you</span></div></div>`;
-    const log = [['Oct 14, 2025 · 11:47 PM', 'iPhone 11 · Wren Hollow'], ['Oct 14, 2026 · 11:56 PM', 'Chrome on Windows · Halcott · password reset']];
-    if (st().ch >= 3) log.push(['Oct 15, 2026 · 1:02 AM', 'iPhone 11 · Wren Hollow']);
+    const log = [['Oct 14, 2016 · 11:47 PM', 'iPhone 6s · Wren Hollow'], ['Oct 14, 2017 · 11:56 PM', 'Chrome on Windows · Halcott · password reset']];
+    if (st().ch >= 3) log.push(['Oct 15, 2017 · 1:02 AM', 'iPhone 6s · Wren Hollow']);
     return `${back('Security')}<div class="set"><h3>Where you’re signed in</h3><div class="set-card"><div class="ses"><span class="ses-i">${ic('home')}</span><div class="ses-b"><b>Windows PC</b><span>Halcott, NH · This device</span></div></div>${phone}</div><h3>Login activity</h3><div class="set-card">${log.reverse().map(([t, d]) => `<div class="set-r"><span>${t}</span><b>${d}</b></div>`).join('')}</div><p class="fine">Don’t recognize a device? Sign it out. We’ll send a code to your recovery email to confirm.</p></div>`;
   }
   function resetPage() {
@@ -555,7 +605,7 @@
   })();
   function vmPlayer() {
     const heard = E.has('vm_heard'), c = snd.clipState(), on = c && c.n === 'v_vm';
-    return `<div class="vm">${player('v_vm', 'lg')}<div class="vm-meta">From <b>Juni</b> · (603) 555-0148 · October 14, 2025, 11:48 PM · ${heard ? 'Played' : 'Never played'}</div>${heard || on ? `<div class="vm-tr"><div class="vm-tl">Transcript <small>(automatic, may contain errors)</small></div>${VMLN.map(([t, x]) => `<p data-at="${t}" class="${heard && !on ? 'on' : ''}"><time>${mmss(t)}</time><span>${esc(x)}</span></p>`).join('')}</div>` : ''}${heard ? `<button class="btn vm-o" data-act="reel">${ic('sound')}Open in Reel</button>` : ''}</div>`;
+    return `<div class="vm">${player('v_vm', 'lg')}<div class="vm-meta">From <b>Juni</b> · (603) 555-0148 · October 14, 2016, 11:48 PM · ${heard ? 'Played' : 'Never played'}</div>${heard || on ? `<div class="vm-tr"><div class="vm-tl">Transcript <small>(automatic, may contain errors)</small></div>${VMLN.map(([t, x]) => `<p data-at="${t}" class="${heard && !on ? 'on' : ''}"><time>${mmss(t)}</time><span>${esc(x)}</span></p>`).join('')}</div>` : ''}${heard ? `<button class="btn vm-o" data-act="reel">${ic('sound')}Open in Reel</button>` : ''}</div>`;
   }
   function vmAt(t) {
     const cut = (AUD.v_vm || { cut: 26 }).cut, hs = (AUD.v_vm || { hs: 34 }).hs;
@@ -599,30 +649,30 @@
   const ARC = {
     north: (c) => {
       const got = E.has('got_ns_full');
-      return `<div class="arc nl"><header><b>The Northlight Prize</b><nav><span>About</span><span class="on">Winners</span><span>Jury</span><span>Press</span></nav></header><div class="nl-b"><div class="nl-k">2025 Winners · Landscape</div><div class="nl-win"><div class="nl-img" data-act="photo" data-arg="ns_web">${art.scene('nightSwimWeb')}</div><div class="nl-t"><h1>Night Swim</h1><p class="nl-by">Adrian Lowe · Wren Hollow, NH</p><p class="nl-q">“The jury kept coming back to the dark edges of this one.” (M. Tran, juror)</p>${c === 0 ? `<div class="nl-dl"><b>Press kit</b><span>Full-resolution image for editorial use. TIFF, 6000 × 3750.</span><button class="arc-btn" data-act="nsDownload">${ic(got ? 'check' : 'download')}${got ? 'Saved to Photos · Open' : 'Download press image'}</button></div>` : `<div class="nl-dl gone"><b>Press kit</b><span>This image has been withdrawn at the request of its owner.</span></div>`}</div></div><div class="nl-k">Honourable mentions</div><ul class="nl-hm"><li><b>Salt Year</b> · Inés Faro</li><li><b>Route 16, February</b> · D. Okafor</li><li><b>The Other Shore</b> · Wen Liu</li></ul></div><footer>© The Northlight Foundation · Entries close each December 1</footer></div>`;
+      return `<div class="arc nl"><header><b>The Northlight Prize</b><nav><span>About</span><span class="on">Winners</span><span>Jury</span><span>Press</span></nav></header><div class="nl-b"><div class="nl-k">2016 Winners · Landscape</div><div class="nl-win"><div class="nl-img" data-act="photo" data-arg="ns_web">${art.scene('nightSwimWeb')}</div><div class="nl-t"><h1>Night Swim</h1><p class="nl-by">Adrian Lowe · Wren Hollow, NH</p><p class="nl-q">“The jury kept coming back to the dark edges of this one.” (M. Tran, juror)</p>${c === 0 ? `<div class="nl-dl"><b>Press kit</b><span>Full-resolution image for editorial use. TIFF, 6000 × 3750.</span><button class="arc-btn" data-act="nsDownload">${ic(got ? 'check' : 'download')}${got ? 'Saved to Photos · Open' : 'Download press image'}</button></div>` : `<div class="nl-dl gone"><b>Press kit</b><span>This image has been withdrawn at the request of its owner.</span></div>`}</div></div><div class="nl-k">Honourable mentions</div><ul class="nl-hm"><li><b>Salt Year</b> · Inés Faro</li><li><b>Route 16, February</b> · D. Okafor</li><li><b>The Other Shore</b> · Wen Liu</li></ul></div><footer>© The Northlight Foundation · Entries close each December 1</footer></div>`;
     },
     caleb: (c) => {
-      const party = { when: 'Aug 2, 2024 · 12:52 AM', text: 'dad’s out of town. who’s driving lol', img: 'caleb_party', cm: [['bex.atwood', 'NOT you'], ['kev_on_the_water', 'legend']] };
-      if (c === 0) { E.view('dr:caleb0', () => { E.addEv('ev_caleb_party'); E.clue('caleb', 'lakehouse', 'aug2'); }); return arcGh('caleb', { nb: '1,240', bio: 'senior year. lake. that’s it.', posts: [party, { when: 'Jul 29, 2024', text: 'summer’s almost over and i haven’t done a single thing' }] }); }
-      if (c === 1) { E.view('dr:caleb1', () => { E.addEv('ev_caleb_party'); E.addEv('ev_caleb_sorry'); E.clue('caleb', 'aug2', 'lakehouse'); }); return arcGh('caleb', { nb: '1,240', bio: 'senior year. lake. that’s it.', posts: [{ when: 'Aug 2, 2024 · 1:41 AM · just now', text: 'worst night of my life. i’m sorry. i’m so sorry.' }, party] }); }
-      return arcGh('caleb', { nb: '88', bio: '', posts: [{ when: 'Oct 20, 2025', text: 'I didn’t hurt Juni.' }] });
+      const party = { when: 'Aug 2, 2015 · 12:52 AM', text: 'dad’s out of town. who’s driving lol', img: 'caleb_party', cm: [['bex.atwood', 'NOT you'], ['kev_on_the_water', 'legend']] };
+      if (c === 0) { E.view('dr:caleb0', () => { E.addEv('ev_caleb_party'); E.clue('caleb', 'lakehouse', 'aug2'); }); return arcGh('caleb', { nb: '1,240', bio: 'senior year. lake. that’s it.', posts: [party, { when: 'Jul 29, 2015', text: 'summer’s almost over and i haven’t done a single thing' }] }); }
+      if (c === 1) { E.view('dr:caleb1', () => { E.addEv('ev_caleb_party'); E.addEv('ev_caleb_sorry'); E.clue('caleb', 'aug2', 'lakehouse'); }); return arcGh('caleb', { nb: '1,240', bio: 'senior year. lake. that’s it.', posts: [{ when: 'Aug 2, 2015 · 1:41 AM · just now', text: 'worst night of my life. i’m sorry. i’m so sorry.' }, party] }); }
+      return arcGh('caleb', { nb: '88', bio: '', posts: [{ when: 'Oct 20, 2016', text: 'I didn’t hurt Juni.' }] });
     },
     eli: (c) => {
-      const old = [{ when: 'Oct 13, 2025', text: 'fixed the old girl’s engine just in time for lantern night.', img: 'halfmoon' }, { when: 'Jul 4, 2025', text: 'best seats in town', img: 'fireworks' }];
+      const old = [{ when: 'Oct 13, 2016', text: 'fixed the old girl’s engine just in time for lantern night.', img: 'halfmoon' }, { when: 'Jul 4, 2016', text: 'best seats in town', img: 'fireworks' }];
       if (c === 0) {
         E.view('dr:eli0', () => { E.photo('eli_dock'); E.set('eli_photo_seen'); E.addEv('ev_eli_photo'); E.clue('t1158', 'cutters', 'eli'); });
-        return arcGh('eli', { posts: [{ when: 'Oct 14, 2025 · 11:58 PM', text: 'someone on the cutter’s point dock with a flashlight. can’t see who. going closer', img: 'eli_dock' }, ...old] });
+        return arcGh('eli', { posts: [{ when: 'Oct 14, 2016 · 11:58 PM', text: 'someone on the cutter’s point dock with a flashlight. can’t see who. going closer', img: 'eli_dock' }, ...old] });
       }
       return arcGh('eli', { posts: old });
     },
     marina: () => {
       E.view('dr:marina', () => E.clue('marina', 'wh2291', 'eli'));
       const rows = [['3', 'Bluegill', 'WH 3020', 'H. Dorsey'], ['9', 'Second Wind', 'WH 1187', 'K. Pratt'], ['12', 'Gwendolyn', 'WH 0412', 'G. Marsh'], ['14', 'Halfmoon', 'WH 2291', 'E. Marsh'], ['21', 'Lakeshore 1', 'WH 5000', 'Voss Development'], ['22', 'Carol Anne', 'WH 4471', 'R. & C. Voss'], ['30', '(vacant)', '—', '—']];
-      return `<div class="arc mar"><header><b>Wren Hollow Marina</b><span>2 Harbor Way · Fuel · Bait · Storage</span></header><h1>Slip holders, 2025 season</h1><p>Please make sure your registration number is displayed on both sides of the bow. Boats out of the water by November 15.</p><table><tr><th>Slip</th><th>Boat</th><th>Registration</th><th>Holder</th></tr>${rows.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td><code>${r[2]}</code></td><td>${r[3]}</td></tr>`).join('')}</table><h1>Notices</h1><p>- Whoever took the net off the fuel dock, bring it back.<br>- Night boaters: running lights ON. We mean it. This includes Lantern Night.<br>- Gas is $3.89. Do not yell at Eli about it.</p><footer>Questions? Ask for Gwen at the Bakehouse, or Eli at the fuel dock.<br><br>You are visitor number <code class="ctr">004812</code> · Best viewed in 1024 x 768</footer></div>`;
+      return `<div class="arc mar"><header><b>Wren Hollow Marina</b><span>2 Harbor Way · Fuel · Bait · Storage</span></header><h1>Slip holders, 2016 season</h1><p>Please make sure your registration number is displayed on both sides of the bow. Boats out of the water by November 15.</p><table><tr><th>Slip</th><th>Boat</th><th>Registration</th><th>Holder</th></tr>${rows.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td><code>${r[2]}</code></td><td>${r[3]}</td></tr>`).join('')}</table><h1>Notices</h1><p>- Whoever took the net off the fuel dock, bring it back.<br>- Night boaters: running lights ON. We mean it. This includes Lantern Night.<br>- Gas is $3.89. Do not yell at Eli about it.</p><footer>Questions? Ask for Gwen at the Bakehouse, or Eli at the fuel dock.<br><br>You are visitor number <code class="ctr">004812</code> · Best viewed in 1024 x 768</footer></div>`;
     },
     group: () => {
       E.view('dr:group', () => { E.secret('s_hidden'); E.clue('tomas', 'quarryroad', 'lucia'); });
-      return `<div class="arc-gh"><div class="ag-top">glasshouse</div><div class="ag-grp"><b>Bring Juni Home</b><span>Public group · 1,906 members</span></div><div class="ag-post"><div class="ag-ph">${art.avatar(P('gwen').av, 30)}<b>Gwen Marsh</b><span>Oct 18, 2025 · 8:00 AM</span></div><p>Search update: 140 of you walked the shoreline from Cutter’s Point to the marina today. Thank you. Divers go back in tomorrow. Please bring back the orange vests.</p><div class="ag-img" data-act="photo" data-arg="searchParty">${art.scene('searchParty')}</div><div class="ag-cm hl"><b>lucia.reyes</b> My brother Tomas Reyes disappeared walking home on the quarry road last August. Nobody searched for him. Not one volunteer. While you’re out there, please look by the quarry road too. Please.</div><div class="ag-cm"><b>dianehale</b> I can’t thank you enough. All of you.</div><div class="ag-cm"><b>elimarsh</b> i’ll take the boat out again tomorrow.</div></div></div>`;
+      return `<div class="arc-gh"><div class="ag-top">glasshouse</div><div class="ag-grp"><b>Bring Juni Home</b><span>Public group · 1,906 members</span></div><div class="ag-post"><div class="ag-ph">${art.avatar(P('gwen').av, 30)}<b>Gwen Marsh</b><span>Oct 18, 2016 · 8:00 AM</span></div><p>Search update: 140 of you walked the shoreline from Cutter’s Point to the marina today. Thank you. Divers go back in tomorrow. Please bring back the orange vests.</p><div class="ag-img" data-act="photo" data-arg="searchParty">${art.scene('searchParty')}</div><div class="ag-cm hl"><b>lucia.reyes</b> My brother Tomas Reyes disappeared walking home on the quarry road last August. Nobody searched for him. Not one volunteer. While you’re out there, please look by the quarry road too. Please.</div><div class="ag-cm"><b>dianehale</b> I can’t thank you enough. All of you.</div><div class="ag-cm"><b>elimarsh</b> i’ll take the boat out again tomorrow.</div></div></div>`;
     },
     pines: () => {
       E.view('dr:pines', () => E.clue('quarry', 'pour', 'site'));
@@ -630,15 +680,15 @@
     },
     voss: () => {
       E.view('dr:voss', () => E.clue('truck17', 'wh4417', 'hank', 'richard'));
-      const rows = [['12', '2018 dump truck', 'WH 3310', 'Lakeshore Pines site'], ['14', '2020 excavator', '—', 'Lakeshore Pines site'], ['17', '2019 pickup, white', 'WH 4417', 'H. Dorsey, site foreman'], ['18', '2019 pickup, white', 'WH 4418', 'Site crew'], ['21', '2022 pickup, black', 'WH 5120', 'R. Voss']];
-      return `<div class="arc vs"><header><b>VOSS DEVELOPMENT</b><span>Building Wren Hollow since 1979</span></header><h1>Our fleet</h1><p>Every Voss vehicle is maintained to the same standard as the buildings we put up. If you see one of ours driven badly, call the office.</p><table><tr><th>Unit</th><th>Vehicle</th><th>Plate</th><th>Assigned to</th></tr>${rows.map((r) => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td><code>${r[2]}</code></td><td>${r[3]}</td></tr>`).join('')}</table><h1>Recent projects</h1><div class="vs-p"><div>${art.scene('ribbon')}<b>Lakeshore Pines, Phase One</b>62 units. Underway.</div><div>${art.scene('j_field')}<b>Duquette Field lighting</b>Donated by Voss Development, 2021.</div><div>${art.scene('emptyRoad')}<b>Quarry Rd resurfacing</b>For the Town of Wren Hollow, 2023.</div></div><footer>Voss Development LLC · Richard Voss, President · 220 Main St, Wren Hollow · (603) 555-0110</footer></div>`;
+      const rows = [['12', '2009 dump truck', 'WH 3310', 'Lakeshore Pines site'], ['14', '2011 excavator', '—', 'Lakeshore Pines site'], ['17', '2010 pickup, white', 'WH 4417', 'H. Dorsey, site foreman'], ['18', '2010 pickup, white', 'WH 4418', 'Site crew'], ['21', '2013 pickup, black', 'WH 5120', 'R. Voss']];
+      return `<div class="arc vs"><header><b>VOSS DEVELOPMENT</b><span>Building Wren Hollow since 1979</span></header><h1>Our fleet</h1><p>Every Voss vehicle is maintained to the same standard as the buildings we put up. If you see one of ours driven badly, call the office.</p><table><tr><th>Unit</th><th>Vehicle</th><th>Plate</th><th>Assigned to</th></tr>${rows.map((r) => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td><code>${r[2]}</code></td><td>${r[3]}</td></tr>`).join('')}</table><h1>Recent projects</h1><div class="vs-p"><div>${art.scene('ribbon')}<b>Lakeshore Pines, Phase One</b>62 units. Underway.</div><div>${art.scene('j_field')}<b>Duquette Field lighting</b>Donated by Voss Development, 2012.</div><div>${art.scene('emptyRoad')}<b>Quarry Rd resurfacing</b>For the Town of Wren Hollow, 2014.</div></div><footer>Voss Development LLC · Richard Voss, President · 220 Main St, Wren Hollow · (603) 555-0110</footer></div>`;
     },
     ledger: () => {
       E.view('dr:ledger', () => E.clue('quinn'));
-      return `<div class="arc ld"><header><b>The Halcott Ledger</b><nav><span>News</span><span>Investigations</span><span>Region</span><span class="on">Staff</span></nav></header><div class="ld-b"><div class="ld-av">${art.avatar(P('quinn').av, 96)}</div><div><h1>Mara Quinn</h1><p class="ld-r">Investigations reporter</p><p>Mara has covered courts, police and public money in the Halcott region for eleven years. Her 2023 series on county evidence rooms won the New England Press Award.</p><p class="ld-c"><b>Tips</b> mquinn@halcottledger.com. Documents can be sent securely; ask and she’ll tell you how.</p><h2>Recent stories</h2><ul><li><b>County evidence room can’t account for 41 items, audit finds</b><small>Nov 9, 2023</small></li><li><b>One family, eleven town contracts: how Wren Hollow gets built</b><small>Mar 3, 2024</small></li><li><b>Who polices the sheriff? In four counties, nobody</b><small>Jan 22, 2025</small></li><li><b>Wren Hollow teen still missing after festival; search scaled back</b><small>Oct 19, 2025</small></li></ul></div></div></div>`;
+      return `<div class="arc ld"><header><b>The Halcott Ledger</b><nav><span>News</span><span>Investigations</span><span>Region</span><span class="on">Staff</span></nav></header><div class="ld-b"><div class="ld-av">${art.avatar(P('quinn').av, 96)}</div><div><h1>Mara Quinn</h1><p class="ld-r">Investigations reporter</p><p>Mara has covered courts, police and public money in the Halcott region for eleven years. Her 2014 series on county evidence rooms won the New England Press Award.</p><p class="ld-c"><b>Tips</b> mquinn@halcottledger.com. Documents can be sent securely; ask and she’ll tell you how.</p><h2>Recent stories</h2><ul><li><b>County evidence room can’t account for 41 items, audit finds</b><small>Nov 9, 2014</small></li><li><b>One family, eleven town contracts: how Wren Hollow gets built</b><small>Mar 3, 2015</small></li><li><b>Who polices the sheriff? In four counties, nobody</b><small>Jan 22, 2016</small></li><li><b>Wren Hollow teen still missing after festival; search scaled back</b><small>Oct 19, 2016</small></li></ul></div></div></div>`;
     },
-    juni: () => arcGh('juni', { posts: [{ when: 'Oct 12, 2025', text: 'day 3 of lantern folding at gwen’s. send help. and tape', img: 'paperTable' }, { when: 'Oct 3, 2025', text: 'some mornings the water feels like it’s watching', img: 'dockFog' }] }),
-    tomas: () => { E.view('dr:tomas', () => E.clue('tomas')); return arcGh('tomas', { posts: [{ when: 'Aug 1, 2024', text: 'night shift then home to this one. chispa runs the house.', img: 'tomasDog' }, { when: 'Jul 20, 2024', text: 'first paycheck from the pines job. mama is getting a new stove whether she likes it or not' }] }); },
+    juni: () => arcGh('juni', { posts: [{ when: 'Oct 12, 2016', text: 'day 3 of lantern folding at gwen’s. send help. and tape', img: 'paperTable' }, { when: 'Oct 3, 2016', text: 'some mornings the water feels like it’s watching', img: 'dockFog' }] }),
+    tomas: () => { E.view('dr:tomas', () => E.clue('tomas')); return arcGh('tomas', { posts: [{ when: 'Aug 1, 2015', text: 'night shift then home to this one. chispa runs the house.', img: 'tomasDog' }, { when: 'Jul 20, 2015', text: 'first paycheck from the pines job. mama is getting a new stove whether she likes it or not' }] }); },
     private: () => '',
     gone: () => '',
   };
@@ -664,7 +714,7 @@
     const marks = found.map((h) => `<i class="hs" style="left:${h.x / 10}%;top:${h.y / 6.25}%"></i>`).join('');
     const content = isDoc ? `<div class="docwrap">${art.doc(id.slice(4))}</div>` : art.scene(I.s || id, 'pv-svg', true);
     const exif = I.exif || exifFor(id);
-    const info = ui.info ? `<aside class="pv-info"><h3>${esc(titleFor(id))}</h3><dl>${Object.entries(exif).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${found.length ? `<h4>What you found</h4><ul>${found.map((h) => `<li>${esc(h.label)}</li>`).join('')}</ul>` : ''}</aside>` : '';
+    const info = ui.info ? `<aside class="pv-info"><h3>${esc(titleFor(id))}</h3><dl>${Object.entries(exif).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${k === 'GPS' ? `<a class="lnk" data-act="gps" data-arg="${esc(v)}" title="Open in Maps">${esc(v)}</a>` : esc(v)}</dd>`).join('')}</dl>${found.length ? `<h4>What you found</h4><ul>${found.map((h) => `<li>${esc(h.label)}</li>`).join('')}</ul>` : ''}</aside>` : '';
     const zoom = `<div class="pt-g"><button class="pt-b" data-act="pvz" data-arg="0.8" aria-label="Zoom out">${ic('minus')}</button><span class="pv-zl">100%</span><button class="pt-b" data-act="pvz" data-arg="1.25" aria-label="Zoom in">${ic('plus')}</button></div>`;
     const lab = isDoc ? '' : `<label class="pt-s">${ic('sun')}<span>Exposure</span><input type="range" min="0" max="4" step="0.1" value="0" data-pvs="e"><output data-pvo="e">+0.0</output></label><label class="pt-s">${ic('contrast')}<span>Contrast</span><input type="range" min="0.6" max="2" step="0.05" value="1" data-pvs="c"><output data-pvo="c">1.00</output></label>`;
     const hasHot = (I.hot || []).length;
@@ -783,67 +833,6 @@
   /* =====================================================================
      MAP
      ===================================================================== */
-  const MAPBG = (() => {
-    const r = art.rng(77);
-    const lake = 'M282 396 C 300 340 330 310 362 296 C 420 268 470 240 560 228 C 650 216 760 222 830 262 C 868 284 878 300 866 318 C 850 350 790 372 720 395 C 660 416 610 442 575 446 C 520 452 440 446 380 430 C 330 418 296 410 282 396 Z';
-    const roads = [
-      ['M-500 170 C -300 150 -140 126 -10 100 C 120 74 300 44 520 36 C 700 30 860 40 1010 30 C 1150 22 1300 30 1500 10', 'r1', 'Route 9', '56%'],
-      ['M140 80 C 230 150 330 205 440 205 C 520 204 570 186 610 175 C 660 160 700 130 735 105', 'r2', 'Quarry Rd', '58%'],
-      ['M735 105 L805 160', 'r3', '', ''],
-      ['M440 205 C 410 235 380 265 362 296', 'r3', '', ''],
-      ['M610 175 C 740 180 860 220 892 286', 'r3', 'Shore Rd', '40%'],
-      ['M110 505 C 260 495 380 472 455 470 C 540 468 600 490 660 510 C 760 540 860 520 1010 470 C 1130 430 1300 420 1500 440', 'r2', 'Main St', '44%'],
-      ['M398 472 L405 545 L415 660', 'r3', 'Mill St', '30%'],
-      ['M80 562 C 180 542 260 528 330 512', 'r3', 'Birch Ln', '20%'],
-      ['M190 602 C 300 588 420 590 560 600', 'r3', 'School St', '55%'],
-      ['M200 497 C 230 452 255 420 272 400', 'r3', '', ''],
-      ['M560 488 L575 455', 'r3', '', ''],
-      ['M-10 100 C 30 220 70 400 110 505', 'r2', '', ''],
-    ];
-    let trees = '';
-    for (let i = 0; i < 90; i++) {
-      const x = -300 + r() * 1600, y = r() * 650;
-      const inLake = x > 270 && x < 880 && y > 215 && y < 452;
-      const inTown = y > 455 && x > 100 && x < 720;
-      if (inLake || inTown) continue;
-      trees += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(2 + r() * 3.5).toFixed(1)}"/>`;
-    }
-    let blocks = '';
-    for (let i = 0; i < 70; i++) {
-      const x = 120 + r() * 580, y = 480 + r() * 160;
-      if (Math.abs(y - 500) < 12) continue;
-      blocks += `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${(8 + r() * 14).toFixed(0)}" height="${(6 + r() * 10).toFixed(0)}" rx="1.5"/>`;
-    }
-    return `<rect x="-900" y="-500" width="2800" height="1650" class="m-land"/><g class="m-tree"><path d="M180 120C260 100 420 90 520 88C600 86 660 80 690 84C680 130 640 150 560 170C480 196 380 190 300 160C240 140 200 140 180 120Z"/><path d="M-400 200L-60 190C-10 300 30 400 60 470C-60 520 -240 560 -400 540Z"/><path d="M800 60C900 66 1040 60 1400 48L1400 380C1200 400 1050 400 960 400C940 300 920 240 860 200C820 170 790 110 800 60Z"/><path d="M130 200C200 240 270 250 320 262C290 300 270 340 262 380C230 390 190 400 170 400C150 340 130 270 130 200Z"/>${trees}</g><g class="m-blk">${blocks}</g>
-      <path d="${lake}" class="m-shore"/><path d="${lake}" class="m-water"/>
-      <path d="M716 90 C 726 78 752 80 758 95 C 762 110 748 122 732 120 C 718 118 710 102 715 90Z" class="m-water q"/><path d="M706 84 C 722 66 766 70 770 96 C 774 122 748 134 728 130 C 704 126 696 100 706 84Z" class="m-fence"/>
-      ${roads.map((x) => `<path d="${x[0]}" class="m-case ${x[1]}"/>`).join('')}${roads.map((x, i) => `<path id="mr${i}" d="${x[0]}" class="m-road ${x[1]}"/>`).join('')}
-      ${roads.map((x, i) => (x[2] ? `<text class="m-rl"><textPath href="#mr${i}" startOffset="${x[3]}" text-anchor="middle">${x[2]}</textPath></text>` : '')).join('')}
-      <path d="M272 400 L300 392" class="m-dock"/>
-      <text x="590" y="338" class="m-lake">Lake Ashby</text><text x="560" y="565" class="m-town">Wren Hollow</text>`;
-  })();
-  const MV = { z: 1, x: 500, y: 325, sel: '' };
-  function mapApply(ease) {
-    const g = document.querySelector('.m-g'); if (!g) return;
-    MV.z = clamp(MV.z, 0.8, 5); MV.x = clamp(MV.x, 0, 1000); MV.y = clamp(MV.y, 0, 650);
-    g.style.transition = ease ? 'transform 0.35s' : 'none';
-    g.style.transform = `translate(500px, 325px) scale(${MV.z}) translate(${-MV.x}px, ${-MV.y}px)`;
-    g.closest('svg').style.setProperty('--mz', Math.pow(MV.z, 0.85));
-  }
-  function mapBind() {
-    const el = document.querySelector('svg.map'); if (!el || el._b) return; el._b = 1;
-    const k = () => { const r = el.getBoundingClientRect(); return Math.min(r.width / 1000, r.height / 650); };
-    let d = null;
-    el.addEventListener('pointerdown', (e) => { if (e.button > 0) return; d = { x: e.clientX, y: e.clientY, mx: MV.x, my: MV.y, m: 0 }; });
-    window.addEventListener('pointermove', (e) => { if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (Math.abs(dx) + Math.abs(dy) > 5) d.m = 1; if (d.m) { MV.x = d.mx - dx / k() / MV.z; MV.y = d.my - dy / k() / MV.z; mapApply(); el.classList.add('drag'); } });
-    window.addEventListener('pointerup', () => { if (d && d.m) { el._sk = 1; setTimeout(() => { el._sk = 0; }, 30); } d = null; el.classList.remove('drag'); });
-    el.addEventListener('click', (e) => { if (el._sk) { e.stopPropagation(); e.preventDefault(); } }, true);
-    el.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      const r = el.getBoundingClientRect(), s0 = k(), px = (e.clientX - r.left - r.width / 2) / s0, py = (e.clientY - r.top - r.height / 2) / s0, z = clamp(MV.z * (e.deltaY < 0 ? 1.2 : 1 / 1.2), 0.8, 5);
-      MV.x += px / MV.z - px / z; MV.y += py / MV.z - py / z; MV.z = z; mapApply();
-    }, { passive: false });
-  }
   const fmtLL = (ll) => `${Math.abs(ll[0]).toFixed(4)}° N, ${Math.abs(ll[1]).toFixed(4)}° W`;
   function mapMatches(q) {
     q = (q || '').trim().toLowerCase().replace(/[−–—]/g, '-');
@@ -859,14 +848,15 @@
     }
     return W.places.filter((p) => (p.n + ' ' + p.a).toLowerCase().replace(/’/g, "'").includes(q.replace(/’/g, "'")) || (q.length > 3 && p.d.toLowerCase().includes(q)));
   }
+  const starRow = (n) => `<i class="stars" style="--n:${n}"></i>`;
   function mapApp(sel) {
     const pl = W.places.find((p) => p.id === sel);
     if (pl) E.view('place:' + pl.id, () => pl.clue && E.clue(pl.clue));
-    const res = mapMatches(ui.mq);
-    const pins = W.places.map((p) => `<g class="mp ${p.id === sel ? 'on' : ''}" data-act="place" data-arg="${p.id}" transform="translate(${p.x} ${p.y})"><g class="mp-s"><circle class="mp-h" r="18"/>${p.id === sel ? '<path class="mp-p" d="M0 0C-5-9-11-15-11-23a11 11 0 0 1 22 0c0 8-6 14-11 23z"/><circle class="mp-w" cy="-23" r="4"/>' : '<circle class="mp-d" r="4.5"/>'}<text x="8" y="4">${esc(p.n)}</text></g></g>`).join('');
+    const res = mapMatches(ui.mq), sky = GH.MAP.layer === 'sat';
     const list = res == null ? '' : res.length ? `<div class="ms-r">${res.map((p) => `<button data-act="place" data-arg="${p.id}">${ic('pin')}<span><b>${esc(p.n)}</b><small>${esc(p.a)}</small></span></button>`).join('')}</div>` : `<div class="ms-r"><div class="ms-none">Nothing in Wren Hollow matches that.</div></div>`;
-    const card = pl ? `<div class="mc"><button class="nb sm mc-x" data-act="place" data-arg="" aria-label="Close">${ic('close')}</button><b>${esc(pl.n)}</b><span>${esc(pl.a)}, Wren Hollow</span><code>${fmtLL(pl.ll)}</code><p>${esc(pl.d)}</p></div>` : '';
-    return `<div class="mp-app"><svg class="map" viewBox="0 0 1000 650" preserveAspectRatio="xMidYMid meet"><g class="m-g">${MAPBG}${pins}</g></svg><div class="ms"><div class="ms-in">${ic('search')}<input placeholder="A place, an address, or coordinates" data-keep="mq" data-in="mq" data-enter="mqgo" value="${esc(ui.mq)}" autocomplete="off" spellcheck="false"></div>${list}</div>${card}<div class="mz"><button data-act="mzoom" data-arg="1.5" aria-label="Zoom in">${ic('plus')}</button><button data-act="mzoom" data-arg="0.667" aria-label="Zoom out">${ic('minus')}</button></div><div class="m-at">Map data ©2026 OpenAtlas contributors · 500 ft</div></div>`;
+    const act = (i, t) => `<button data-act="nah">${ic(i)}<span>${t}</span></button>`;
+    const card = pl && !(res && res.length) ? `<div class="mc sc"><button class="mc-x" data-act="place" data-arg="" aria-label="Close">${ic('close')}</button><div class="mc-i">${art.scene(pl.img)}</div><div class="mc-h"><b>${esc(pl.n)}</b>${pl.st ? `<span class="mc-s">${pl.st.toFixed(1)} ${starRow(pl.st)} ${pl.rn} reviews</span>` : ''}<span>${esc(pl.cat)}</span></div><div class="mc-a">${act('fwd', 'Directions')}${act('save', 'Save')}${act('pin', 'Nearby')}${act('share', 'Share')}</div><p>${esc(pl.d)}</p><div class="mc-r">${ic('pin')}<span>${esc(pl.a)}, Wren Hollow, NH</span></div><div class="mc-r">${ic('globe')}<span>${fmtLL(pl.ll)}</span></div>${pl.rv && pl.rv.length ? `<h4>Reviews</h4>${pl.rv.map(([n, k, t]) => `<div class="mc-v"><b>${esc(n)}</b>${starRow(k)}<p>${esc(t)}</p></div>`).join('')}` : ''}</div>` : '';
+    return `<div class="mp-app"><div class="mp-c"></div><div class="ms"><div class="ms-in">${ic('search')}<input placeholder="Search Wren Hollow, or paste coordinates" data-keep="mq" data-in="mq" data-enter="mqgo" value="${esc(ui.mq)}" autocomplete="off" spellcheck="false">${ui.mq ? `<button class="nb sm" data-act="mqx" aria-label="Clear">${ic('close')}</button>` : ''}</div>${list}</div>${card}<button class="ml-y${sky ? ' sky' : ''}" data-act="mlayer" aria-label="${sky ? 'Map' : 'Satellite'} view"><span>${sky ? 'Map' : 'Satellite'}</span></button><div class="mz"><button data-act="mzoom" data-arg="1.8" aria-label="Zoom in">${ic('plus')}</button><button data-act="mzoom" data-arg="0.55" aria-label="Zoom out">${ic('minus')}</button></div><div class="m-at">${sky ? 'Imagery USGS · ' : ''}Map data © OpenStreetMap contributors</div></div>`;
   }
 
   /* =====================================================================
@@ -875,6 +865,7 @@
   const mmss = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   function player(n, cls = '') {
     const c = snd.clipState(), on = c && c.n === n, D = AUD[n] || { d: 0, p: [] };
+    snd.load(n);
     return `<div class="ap ${cls}${on ? ' on' : ''}" data-ap="${n}"><button data-act="clip" data-arg="${n}" aria-label="${on ? 'Stop' : 'Play'}">${ic(on ? 'pause' : 'play')}</button><span class="ap-w">${(D.p || []).map((v) => `<i style="height:${Math.max(9, v)}%"></i>`).join('')}</span><time>${mmss(on ? c.t : D.d)}</time></div>`;
   }
   function tickClip(n, t) {
@@ -979,7 +970,7 @@
     const files = sel.map((k) => `<button class="cm-at" data-act="pickEv" data-arg="${k}">${evThumb(k)}<span>${esc(W.ev[k].t)}</span>${ic('close')}</button>`).join('');
     const rest = evs.filter((k) => !pick.ev[k]).map((k) => `<button class="cm-at" data-act="pickEv" data-arg="${k}">${evThumb(k)}<span>${esc(W.ev[k].t)}</span>${ic('plus')}</button>`).join('');
     return `<div class="cmx"><div class="cmx-h">New Message<span>${Math.max(0, Math.floor(left / 60))} h ${Math.max(0, left % 60)} min until they pour</span></div><div class="cmx-r"><label>To</label><div class="cmx-to">${chips || '<span class="gh">Who gets this?</span>'}</div></div>${sug ? `<div class="cmx-sg">${sug}</div>` : ''}<div class="cmx-r"><label>Subject</label><b>Tomas Reyes. Please read this before 7 AM.</b></div>
-      <div class="cmx-b"><p>My name is Sam Hale. Juni Hale is my sister.</p><p>On August 2, 2024, Caleb Voss hit Tomas Reyes with a Voss Development truck on Quarry Road. Hank Dorsey put him in the Ashby Quarry. Richard Voss paid to hide it. Sheriff Abbott closed the case. When my sister found out, Hank Dorsey came for her too.</p>${lines}<p>They start pouring concrete at 7:00 this morning. After that nobody is going to find him.</p><p>Sam Hale</p></div>
+      <div class="cmx-b"><p>My name is Sam Hale. Juni Hale is my sister.</p><p>On August 2, 2015, Caleb Voss hit Tomas Reyes with a Voss Development truck on Quarry Road. Hank Dorsey put him in the Ashby Quarry. Richard Voss paid to hide it. Sheriff Abbott closed the case. When my sister found out, Hank Dorsey came for her too.</p>${lines}<p>They start pouring concrete at 7:00 this morning. After that nobody is going to find him.</p><p>Sam Hale</p></div>
       ${files ? `<div class="cmx-f">${files}</div>` : ''}<div class="cmx-n">${!sel.length ? 'I need to attach something. Nobody’s going to take my word for it.' : keys.size >= 5 ? 'That’s everything. That’s hard to explain away.' : keys.size >= 3 ? 'It’s a story so far. A lawyer’s going to call it a story.' : 'That’s not enough. They’ll shrug.'}</div>
       ${rest ? `<details class="cmx-d" ${sel.length ? '' : 'open'}><summary>${ic('attach')}Attach files (${evs.length - sel.length})</summary><div class="cmx-f">${rest}</div></details>` : ''}
       <div class="cmx-go">${ui.sending ? `<div class="undo"><span>Sending…</span><button data-act="undo">Undo</button><button data-act="sendGo">Send now</button></div>` : `<button class="btn pri big" data-act="sendAsk" ${to.length && sel.length ? '' : 'disabled'}>Send</button><button class="btn" data-act="mail" data-arg="">Save draft</button>`}</div></div>`;
@@ -1001,16 +992,12 @@
     return '';
   };
   A.after = (app, rebuilt) => {
+    A.hcCheck();
     if (app === 'photos' && st().routes.photos) { if (rebuilt) pvBind(); A.pvApply(); pvShowMsg(); }
     if (app === 'wave') { waveBind(); waveApply(); } else if (WV.h) waveStop();
     snd.place(app === 'photos' && st().routes.photos ? st().routes.photos : null, 0.9);
     if (app !== 'photos') snd.bed('idle', null, 0, 600);
-    if (app === 'map') {
-      mapBind();
-      const sel = st().routes.map || '', pl = W.places.find((p) => p.id === sel);
-      if (pl && MV.sel !== sel) { MV.z = Math.max(MV.z, 1.7); MV.x = pl.x; MV.y = pl.y; }
-      const moved = MV.sel !== sel; MV.sel = sel; mapApply(moved);
-    }
+    if (app === 'map') GH.MAP.mount(document.querySelector('.mp-c'), st().routes.map || '');
   };
   A.crumb = (app) => {
     const r = st().routes[app] || '';
@@ -1028,7 +1015,7 @@
   X.post = (id) => go('post/' + id);
   X.photo = (id) => { if (!id) return; if (PV.id !== id) pvReset(id); UI().open('photos', id); };
   X.plib = () => UI().open('photos', '');
-  X.like = (id) => { ui.liked[id] = !ui.liked[id]; if (ui.liked[id]) GH.sfx && GH.sfx.like(); E.changed(); };
+  X.like = (id) => { ui.liked[id] = ui.liked[id] ? '' : 'like'; if (ui.liked[id]) GH.sfx && GH.sfx.like(); E.changed(); };
   X.gal = (a) => { const [id, i] = a.split(':'); ui.gal[id] = +i; E.changed(); };
   X.follow = () => UI().think('Not tonight.');
   const NAH = ['Not now.', 'Not what I’m here for.', 'That can wait.', 'Focus.', 'Later. Maybe.'];
@@ -1048,7 +1035,7 @@
   X.ptab = (a) => { const [id, t] = a.split('|'); ui.tab[id] = t; E.changed(); };
   X.login = () => {
     const v = ui.login.replace(/\s+/g, '').toLowerCase();
-    if (v === 'rufus2014') {
+    if (v === 'rufus2005') {
       ui.login = ''; ui.loginErr = 0;
       E.set('moth_login'); E.clue('moths');
       UI().toast('gh', 'Signed in to mothhours', 'Its messages now show up in Juni’s inbox.');
@@ -1104,9 +1091,13 @@
       E.changed();
     } else X.photo('ns_full');
   };
-  X.mzoom = (f) => { MV.z *= +f; mapApply(true); };
-  X.place = (id) => UI().open('map', id || '');
-  X.mqgo = () => { const r = mapMatches(ui.mq); if (r && r.length === 1) UI().open('map', r[0].id); else E.changed(); };
+  X.mzoom = (f) => GH.MAP.zoom(+f);
+  X.mlayer = () => { GH.MAP.set(GH.MAP.layer === 'sat' ? 'map' : 'sat'); E.changed(); };
+  X.gps = (v) => { const r = mapMatches(v); UI().open('map', r && r[0] ? r[0].id : ''); };
+  X.mqx = () => { ui.mq = ''; E.changed(); };
+  X.rx = (a) => { const [id, k] = a.split('|'); ui.liked[id] = k; GH.sfx && GH.sfx.like(); E.changed(); };
+  X.place = (id) => { if (id) ui.mq = ''; UI().open('map', id || ''); };
+  X.mqgo = () => { const r = mapMatches(ui.mq); if (r && r.length) { ui.mq = ''; UI().open('map', r[0].id); } else E.changed(); };
   X.hint = (i) => E.hint(+i);
   X.pickEv = (k) => { st().pick.ev[k] = !st().pick.ev[k]; E.changed(); };
   X.pickRc = (k) => { st().pick.rc[k] = !st().pick.rc[k]; E.changed(); };

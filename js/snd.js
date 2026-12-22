@@ -86,17 +86,17 @@
     room(v = 1) { bed('room', 'a_room', v, 3000); },
     place(img, v = 1) { bed('place', img ? placeOf[img] || null : null, v, 1600); },
     music(n, v = 1, fade = 2500) { bed('music', n ? 'm_' + n : null, v, fade, muBus || null); },
-    clipState: () => (clip ? { n: clip.n, t: Math.min(clip.dur, (performance.now() - clip.at) / 1000) } : null),
+    clipState: () => (clip ? { n: clip.n, t: clip.at ? Math.min(clip.dur, (performance.now() - clip.at) / 1000) : 0 } : null),
     stopClip() { if (!clip) return; const c = clip; clip = null; clearInterval(clipT); c.h.stop(80); duck(1, 900); if (c.on) c.on(null); },
     /* plays a voice clip; onTick(seconds) while playing, onTick(null, true) when it finishes */
     clip(n, onTick, o = {}) {
       S.stopClip();
       duck(0.35);
-      const dur = (AUD[n] || {}).d || 1, c = (clip = { n, dur, at: performance.now(), on: onTick, h: null });
+      const dur = (AUD[n] || {}).d || 1, c = (clip = { n, dur, at: 0, on: onTick, h: null });   // the clock starts when the sound does
       c.h = play(n, { bus: voBus || undefined, vol: 1, ...o });
-      c.h.ready.then(() => { c.at = performance.now(); });
+      c.h.ready.then(() => { c.at = performance.now(); }); setTimeout(() => { if (!c.at) c.at = performance.now(); }, 8000);
       clipT = setInterval(() => {
-        if (clip !== c) return;
+        if (clip !== c || !c.at) return;
         const t = (performance.now() - c.at) / 1000;
         if (t >= dur) { clip = null; clearInterval(clipT); duck(1, 900); if (c.on) c.on(null, true); } else if (c.on) c.on(t);
       }, 50);

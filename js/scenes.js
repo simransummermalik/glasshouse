@@ -48,14 +48,15 @@
     cam: 'M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3zm3 5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 1.7a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z',
   };
   const g = (k) => `<svg class="sx-g" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${G[k]}"/></svg>`;
-  const BARS = '<svg class="sx-br" viewBox="0 0 62 14" aria-hidden="true"><g fill="#fff"><rect x="0" y="9" width="3" height="4" rx=".8"/><rect x="4.6" y="6.6" width="3" height="6.4" rx=".8"/><rect x="9.2" y="4" width="3" height="9" rx=".8"/><rect x="13.8" y="1.4" width="3" height="11.6" rx=".8" opacity=".35"/><path d="M29 3.1c2.2 0 4.2.9 5.7 2.3l1.2-1.3A10 10 0 0 0 29 1.3a10 10 0 0 0-6.9 2.8l1.2 1.3A8.200 8.200 0 0 1 29 3.100zm0 3.700c1.200 0 2.300.500 3.100 1.200l1.300-1.300A6.300 6.300 0 0 0 29 5a6.300 6.300 0 0 0-4.400 1.700l1.300 1.300c.800-.700 1.900-1.200 3.100-1.200zm2 2.300a2.900 2.900 0 0 0-4 0L29 11.300z"/><rect x="42.500" y="4.300" width="9.500" height="6.400" rx="1.300"/><path d="M59.800 5.300v4.400c.9-.3 1.400-1.200 1.400-2.200s-.5-1.900-1.400-2.200z" opacity=".5"/></g><rect x="40.900" y="2.700" width="17.600" height="9.600" rx="2.800" fill="none" stroke="#fff" stroke-opacity=".5"/></svg>';
-  const phone = () => `<div class="sx-ph"><i class="sx-k sx-k1"></i><i class="sx-k sx-k2"></i><i class="sx-k sx-k3"></i><div class="sx-s"><div class="sx-w">${art.scene('summerLake')}</div><div class="sx-l">${g('lock')}<time></time><span></span></div><div class="sx-q"><i>${g('torch')}</i><i>${g('cam')}</i></div><div class="sx-n"></div><div class="sx-b"><span>Halcott Mobile</span>${BARS}</div><i class="sx-cam"></i><i class="sx-hm"></i></div><i class="sx-gl"></i><div class="sx-bk"></div></div>`;
+  const BARS = '<svg class="sx-br" viewBox="0 0 86 12" aria-hidden="true"><text x="0" y="10" font-size="10.5" fill="#fff">84%</text><rect x="26" y="1.5" width="20" height="9" rx="1.6" fill="none" stroke="#fff" stroke-opacity=".8"/><rect x="27.4" y="2.9" width="14.5" height="6.2" rx=".6" fill="#fff"/><path d="M47.5 4.300v3.400c.8-.2 1.200-.9 1.200-1.700s-.4-1.500-1.200-1.700z" fill="#fff"/></svg>';
+  const DOTS = '<svg class="sx-dt" viewBox="0 0 34 8" aria-hidden="true"><g fill="#fff"><circle cx="4" cy="4" r="2.7"/><circle cx="11" cy="4" r="2.7"/><circle cx="18" cy="4" r="2.7"/><circle cx="25" cy="4" r="2.7"/></g></svg>';
+  const phone = () => `<div class="sx-ph"><i class="sx-k sx-k1"></i><i class="sx-k sx-k2"></i><i class="sx-k sx-k3"></i><i class="sx-sp"></i><i class="sx-cam"></i><i class="sx-hb"></i><div class="sx-s"><div class="sx-w">${art.scene('summerLake')}</div><div class="sx-l"><time></time><span></span></div><div class="sx-n"></div><div class="sx-pr">Press home to unlock</div><div class="sx-b"><span>${DOTS}Halcott Mobile&nbsp; LTE</span>${BARS}</div></div><i class="sx-gl"></i><div class="sx-bk"></div></div>`;
   function clock(c, s) { const t = E.parse(s), d = new Date(t); c.$('.sx-l time').textContent = E.fmtClock(t).replace(/ .M/, ''); c.$('.sx-l span').textContent = `${DAY[d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()}`; }
-  const face = (who) => (W.people[who] ? art.avatar(W.people[who].av || { img: who }, 36) : `<span class="sx-i sx-i-${who}">${who === 'gh' || who === 'mail' ? art.appIcon(who) : g(who === 'phone' ? 'call' : 'chat')}</span>`);
+  const APP = (who) => (who === 'phone' ? ['phone', 'Phone', g('call')] : who === 'mail' ? ['mail', 'Mail', art.appIcon('mail')] : who === 'diane' || who === 'msg' ? ['msg', 'Messages', g('chat')] : ['gh', 'Glasshouse', art.appIcon('gh')]);
   function note(c, who, name, text, ago = 'now', cls = '') {
-    const n = document.createElement('div');
+    const n = document.createElement('div'), [k, label, icon] = APP(who);
     n.className = 'sx-m ' + cls;
-    n.innerHTML = `${face(who)}<span><b>${esc(name)}</b><small>${ago}</small><em>${esc(text)}</em></span>`;
+    n.innerHTML = `<div class="sx-mh"><span class="sx-i sx-i-${k}">${icon}</span><span>${label}</span><small>${ago}</small></div><b>${esc(name)}</b><em>${esc(text)}</em>`;
     c.$('.sx-n').prepend(n);
     return n;
   }
@@ -65,20 +66,20 @@
 
   /* 11:48. The call, and then the whole year on one lock screen. */
   const YEAR = [
-    ['2025-10-15 08:20', 'diane', 'Mom', 'Is Juni with you? Please say she’s with you.', 2500],
-    ['2025-10-15 09:05', 'phone', 'Mom', 'Missed calls (6)', 1700],
-    ['2025-10-16 08:00', 'gazette', 'Wren Hollow Gazette', 'Wren Hollow teen missing after Lantern Night', 2100],
-    ['2025-10-18 08:00', 'gwen', 'Gwen Marsh', 'Search update: 140 of you walked the shoreline today', 1500],
-    ['2025-11-20 17:00', 'gazette', 'Wren Hollow Gazette', 'Sheriff rules Hale death an accidental drowning', 2000],
-    ['2025-12-24 23:10', 'diane', 'Mom', 'I hung her stocking up. I couldn’t not.', 1500],
-    ['2026-01-12 18:00', 'junifiles', 'The Juni Files', 'New episode. Ep. 6: The Ex', 900],
-    ['2026-03-14 18:00', 'diane', 'Mom', 'Come home if you can.', 1100],
-    ['2026-06-09 23:40', 'diane', 'Mom', 'She would be twenty today.', 1300],
-    ['2026-09-28 20:14', 'mail', 'Mom', 'the memorial', 900],
-    ['2026-10-14 20:50', 'diane', 'Mom', 'We’re lighting one for her at nine.', 1900],
+    ['2016-10-15 08:20', 'diane', 'Mom', 'Is Juni with you? Please say she’s with you.', 2500],
+    ['2016-10-15 09:05', 'phone', 'Mom', 'Missed calls (6)', 1700],
+    ['2016-10-16 08:00', 'gazette', 'Wren Hollow Gazette', 'Wren Hollow teen missing after Lantern Night', 2100],
+    ['2016-10-18 08:00', 'gwen', 'Gwen Marsh', 'Search update: 140 of you walked the shoreline today', 1500],
+    ['2016-11-20 17:00', 'gazette', 'Wren Hollow Gazette', 'Sheriff rules Hale death an accidental drowning', 2000],
+    ['2016-12-24 23:10', 'diane', 'Mom', 'I hung her stocking up. I couldn’t not.', 1500],
+    ['2017-01-12 18:00', 'junifiles', 'The Juni Files', 'New episode. Ep. 6: The Ex', 900],
+    ['2017-03-14 18:00', 'diane', 'Mom', 'Come home if you can.', 1100],
+    ['2017-06-09 23:40', 'diane', 'Mom', 'She would be twenty today.', 1300],
+    ['2017-09-28 20:14', 'mail', 'Mom', 'the memorial', 900],
+    ['2017-10-14 20:50', 'diane', 'Mom', 'We’re lighting one for her at nine.', 1900],
   ];
   SC[0] = async () => {
-    const c = stage('sx-dark', '<div class="sx-dk"></div><svg class="sx-cb" viewBox="0 0 120 300" aria-hidden="true"><path d="M60 0C60 70 58 110 74 170S96 250 92 300"/><path d="M60 0C60 70 58 110 74 170S96 250 92 300"/><rect x="49" y="0" width="22" height="30" rx="4"/></svg>' + phone() + '<p class="sx-t"></p>'), ph = c.$('.sx-ph'), first = '2025-10-14 23:48';
+    const c = stage('sx-dark', '<div class="sx-dk"></div><svg class="sx-cb" viewBox="0 0 120 300" aria-hidden="true"><path d="M60 0C60 70 58 110 74 170S96 250 92 300"/><path d="M60 0C60 70 58 110 74 170S96 250 92 300"/><rect x="49" y="0" width="22" height="30" rx="4"/></svg>' + phone() + '<p class="sx-t"></p>'), ph = c.$('.sx-ph'), first = '2016-10-14 23:48';
     snd.room(0); clock(c, first);
     const call = document.createElement('div');
     call.className = 'sx-c';
@@ -116,9 +117,9 @@
       await c.wait(ms);
     }
     if (prev) prev.remove();
-    clock(c, '2026-10-14 23:48'); vm.querySelector('small').textContent = '1 year ago';
+    clock(c, '2017-10-14 23:48'); vm.querySelector('small').textContent = '1 year ago';
     await c.wait(2100);
-    note(c, 'juni', 'Glasshouse', 'juniper.hale posted for the first time in 365 days.', 'now', 'hot');
+    note(c, 'juni', 'juniper.hale', 'posted for the first time in 365 days.', 'now', 'hot');
     if (!c.off) { GH.sfx.notify(); shortBuzz(c, 0.9); }
     await c.wait(3600);
     return c;
@@ -130,7 +131,7 @@
     const c = stage('sx-cut', '<div class="sx-im"></div><span class="sx-st"></span><i class="sx-fl"></i>');
     const im = c.$('.sx-im'), st = c.$('.sx-st'), fl = c.$('.sx-fl');
     ROLL.forEach((r) => { const i = new Image(); const d = document.createElement('div'); d.innerHTML = art.scene(r[0]); const s = d.querySelector('img'); if (s) i.src = s.src; });
-    const snap = (html, t) => { if (c.off) return; im.innerHTML = html; st.textContent = '’25 10 14   ' + t; fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); GH.sfx.shutter(); };
+    const snap = (html, t) => { if (c.off) return; im.innerHTML = html; st.textContent = '’16 10 14   ' + t; fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); GH.sfx.shutter(); };
     snd.music(null, 0, 400);
     await c.wait(800);
     if (!c.off) { snd.room(0); snd.bed('place', 'a_fest', 0.9, 600); }
@@ -190,19 +191,19 @@
 
   /* 3:05. The internet finds Sam. */
   const STORM = [
-    ['msg', 'Unknown', 'is this sam hale', 1500], ['msg', 'Unknown', 'why didnt you pick up', 1100], ['terri', 'Terri Vance', 'mentioned you: “(9/14) So let’s go back to Sam.”', 800],
+    ['msg', 'Unknown', 'is this sam hale', 1500], ['msg', 'Unknown', 'why didnt you pick up', 1100], ['terri', 'Terri Vance', 'mentioned you: “(9/14) So. Back to Sam.”', 800],
     ['msg', '(212) 555-0142', 'hi! i produce documentaries, do you have 5 min', 600], ['msg', 'Unknown', 'she called YOU', 520], ['phone', 'No Caller ID', 'Missed calls (4)', 440], ['msg', 'Unknown', 'where is she sam', 400],
-    ['gh', 'Glasshouse', '99+ people mentioned you.', 340], ['msg', '(603) 555-0171', 'my kid went to school with her. shame on you', 300], ['msg', 'Unknown', 'answer the phone', 240], ['msg', 'Unknown', 'oh wait you dont do that', 240], ['gh', 'Glasshouse', '212 new message requests', 220],
+    ['gh', '99+ people', 'mentioned you in a comment.', 340], ['msg', '(603) 555-0171', 'my kid went to school with her. shame on you', 300], ['msg', 'Unknown', 'answer the phone', 240], ['msg', 'Unknown', 'oh wait you dont do that', 240], ['gh', 'Message requests', '212 new', 220],
     ['msg', 'Unknown', 'SAM', 180], ['msg', 'Unknown', 'where were you', 170], ['phone', 'No Caller ID', 'Missed calls (11)', 160], ['msg', 'Unknown', 'look harder', 160], ['msg', 'Unknown', 'where were you sam', 160], ['msg', 'Unknown', 'LOOK HARDER', 1700],
   ];
   SC[5] = async () => {
     const c = stage('sx-veil', phone() + '<button class="sx-btn">Turn it face down</button>'), ph = c.$('.sx-ph'), b = c.$('.sx-btn');
     let down = false; b.onclick = () => { down = true; c.skip(); };
-    clock(c, '2026-10-15 03:05'); snd.music(null, 0, 1500);
+    clock(c, '2017-10-15 03:05'); snd.music(null, 0, 1500);
     ph.classList.add('lit'); await c.wait(700);
     for (const [who, name, text, ms] of STORM) {
       if (c.off) break;
-      note(c, who, name, text); while (c.$('.sx-n').children.length > 8) c.$('.sx-n').lastChild.remove();
+      note(c, who, name, text); while (c.$('.sx-n').children.length > 6) c.$('.sx-n').lastChild.remove();
       GH.sfx.msg(); if (ms > 380) shortBuzz(c, 0.75); else if (Math.random() < 0.4) shortBuzz(c, 0.9);
       ph.classList.remove('jolt'); void ph.offsetWidth; ph.classList.add('jolt');
       if (ms < 600) c.el.classList.add('hard');

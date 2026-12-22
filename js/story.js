@@ -26,7 +26,7 @@
     { ch: 1, t: 'Talk to Priya', show: ['solved:d_fight'], done: ['priya_done'], hints: ['Open Juni’s messages with Priya. You can answer her now.'] },
 
     { ch: 2, t: 'Find Juni’s secret account', done: ['found_moth'], hints: ['Priya said “the moths.”', 'Search Glasshouse for “moth.”'] },
-    { ch: 2, t: 'Sign in to it', show: ['found_moth'], done: ['moth_login'], hints: ['The password hint asks for the first thing she ever photographed, and the year she took it.', 'Scroll all the way back through Juni’s posts, to the very first one.', 'Her first photo was of Rufus, in 2014. Try rufus2014.'] },
+    { ch: 2, t: 'Sign in to it', show: ['found_moth'], done: ['moth_login'], hints: ['The password hint asks for the first thing she ever photographed, and the year she took it.', 'Scroll all the way back through Juni’s posts, to the very first one.', 'Her first photo was of Rufus, in 2005. Try rufus2005.'] },
     { ch: 2, t: 'Read what she kept in there', show: ['moth_login'], done: ['seen:post:m_pin'], hints: ['Start with the post pinned to the top of mothhours.'] },
     { ch: 2, t: 'Find out why Mr. Lowe’s name is on her photo', show: ['moth_login', 'seen:post:m_pin'], done: ['solved:d_prize'], hints: ['She must have said something to him about it.', 'Juni’s messages with Adrian Lowe are in her inbox. Read them, then tie it up on the wall.'] },
     { ch: 2, t: 'Check whether Lowe could have met her that night', show: ['solved:d_prize'], done: ['solved:d_alibi'], hints: ['Lowe asked her to meet him at the boathouse. Where was he really?', 'The Gazette gallery has a photo of the lantern judging. Open it and click on him. Then compare the times on the wall.'] },
@@ -47,7 +47,7 @@
     { ch: 4, t: 'Confront nightjar', show: ['solved:d_call', 'solved:d_nightjar'], done: ['eli_done'], hints: ['Open your messages with nightjar. Show him what you found.'] },
 
     { ch: 5, t: 'Open the specimen box', done: ['specimens_open'], hints: ['On mothhours, open Albums.', 'The hint says: pin them in order of the hours. Five posts are marked “Specimen.”', 'Sort the five specimens by the time in their captions and take the first letter of each moth. Her voicemail told you: it’s his name.'] },
-    { ch: 5, t: 'Work out who was driving Truck 17', show: ['specimens_open'], done: ['solved:d_driver'], hints: ['The work order in the box says who paid.', 'Caleb deleted almost everything. Driftback didn’t. You need what he posted that night, and what he posted after.', 'Search Driftback for Caleb’s profile, and look at August 2, 2024.'] },
+    { ch: 5, t: 'Work out who was driving Truck 17', show: ['specimens_open'], done: ['solved:d_driver'], hints: ['The work order in the box says who paid.', 'Caleb deleted almost everything. Driftback didn’t. You need what he posted that night, and what he posted after.', 'Search Driftback for Caleb’s profile, and look at August 2, 2015.'] },
     { ch: 5, t: 'Get the truth from Caleb', show: ['solved:d_driver'], done: ['caleb_done'], hints: ['Open Juni’s messages with Caleb. Show him what you have, one thing at a time.', 'Start with what he posted, and deleted, at 1:41 AM.'] },
     { ch: 5, t: 'Find out where the reset link came from', show: ['caleb_done'], done: ['solved:d_alive'], hints: ['Reread the password reset email. Where was it sent from?', 'Someone in Halcott posts night photos named after moths. Search for moths again.'] },
 
@@ -221,7 +221,7 @@
 
   /* ---------- endings ---------- */
   S.endings = {
-    daylight: { t: 'Daylight', scene: 'twoLanterns', sec: 's_daylight', p: (c) => [
+    daylight: { t: 'Daylight', scene: 'twoLanterns', pic: ['ju_sky', 'Sent from Juni', 'look. daylight.'], sec: 's_daylight', p: (c) => [
       '6:12 AM. Deputy Dana Kim reads your file in her cruiser on the shoulder of Route 9, with the flares still burning. At 6:20 she calls the State Police. Not her boss.',
       '6:52 AM. The first concrete truck is backing toward the edge of the Ashby Quarry when two state cruisers block Quarry Road. Hank Dorsey is still holding his coffee.',
       'At 9:15, Caleb Voss walks into the State Police barracks in Marlow and asks for Deputy Kim by name. Richard Voss’s lawyer arrives at 9:40. By lunch, Sheriff Abbott is on administrative leave.',

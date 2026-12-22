@@ -49,7 +49,6 @@
   "nightSwim": [3000, 1875],
   "nightSwimWeb": [1000, 625],
   "nsCrop": [1200, 748],
-  "p_juni": [700, 849],
   "p_tomas": [560, 589],
   "paperTable": [1100, 828],
   "patrolNight": [1000, 667],
@@ -76,4 +75,15 @@
   "twoLanterns": [1000, 712],
   "wall": [1920, 1282],
   "waterTower": [1100, 509],
-  "windowBoxes": [1000, 690]};
+  "windowBoxes": [1000, 690],
+  "ju_smile": [900, 1125],
+  "ju_yell": [1000, 736],
+  "ju_arms": [940, 859],
+  "ju_cup": [960, 830],
+  "ju_tree": [1000, 667],
+  "ju_back": [980, 750],
+  "ju_coat": [960, 811],
+  "ju_come": [860, 1076],
+  "ju_sky": [1000, 714],
+  "p_juni": [700, 850]
+};

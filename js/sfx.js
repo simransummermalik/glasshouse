@@ -56,7 +56,7 @@
       if (GH.snd) GH.snd.setOn(on);
     },
     isOn: () => on,
-    click: () => real('click', 0.8),
+    click() { const n = Date.now(); if (n - (sfx.last || 0) > 180) real('click', 0.22); sfx.last = n; },
     notify: go((t) => { tone(880, t, 0.35, { vol: 0.12 }); tone(1318.5, t + 0.09, 0.5, { vol: 0.1 }); }),
     msg: go((t) => { tone(620, t, 0.09, { vol: 0.12, f2: 900 }); tone(1240, t + 0.02, 0.12, { vol: 0.04 }); }),
     send: go((t) => burst(t, 0.18, { vol: 0.12, type: 'bandpass', f: 1800, f2: 4200, q: 1.2 })),

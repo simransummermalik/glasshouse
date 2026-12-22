@@ -21,6 +21,14 @@
   "Ryan Hagerty, U.S. Fish and Wildlife Service. Public domain."
  ],
  [
+  "Juni, and everybody else with a face",
+  "Public domain (CC0) photographs from StockSnap. They are models in stock photos. They have nothing to do with this story, and nothing in it is about them."
+ ],
+ [
+  "Maps",
+  "Roads, water and woods: © OpenStreetMap contributors, Open Database License (openstreetmap.org/copyright). Aerial photographs: USGS The National Map, public domain. Both are flipped and renamed, and the quarry was added. Wren Hollow is not a real town."
+ ],
+ [
   "Phone symbols",
   "Material Icons by Google, Apache License 2.0."
  ],
