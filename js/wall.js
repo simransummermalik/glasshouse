@@ -1,28 +1,51 @@
 /* Sam's wall. You look up from the monitor; everything you've found is printed and taped there.
-   Drag string from a question to the things that answer it. */
+   Pull string from anything to anything. If the two belong together, it holds. Nobody tells you which. */
 (function () {
   const GH = window.GH, E = GH.E, W = GH.W, S = GH.S, A = GH.A, art = GH.art, snd = GH.snd;
-  const BW = 3050, BH = 1500;
+  const BW = 3420, BH = 1560;
   const esc = art.esc, st = () => E.st;
   const $ = (s, r = document) => r.querySelector(s);
-  const wall = () => (st().wall = st().wall || { links: {}, pins: {}, isNew: {}, done: {} });
+  const wall = () => (st().wall = st().wall || { links: [], pins: {}, isNew: {}, miss: 0 });
   const V = { x: BW / 2, y: BH / 2, z: 0.45 };
-  const U = { on: false, arm: null, drag: null, look: null, busy: false, extra: {} };
+  const U = { on: false, arm: null, drag: null, look: null, busy: false, extra: {}, temp: null };
   const quick = () => E.speed && E.speed < 0.5;
   const pause = (ms) => new Promise((r) => setTimeout(r, quick() ? 1 : ms));
   const has = (c) => E.cond(c.if) || (c.or && E.cond(c.or));
-  const qs = () => E.dedVisible();
-  const open = () => qs().filter((d) => !st().solved[d.id]);
-  const cardIds = () => Object.keys(W.cards).filter((k) => wall().pins[k]);
   const el = () => $('#wv');
+  /* messages you printed yourself hang in a row at the bottom right */
+  const SLOT = [[2230, 1235], [2470, 1255], [2710, 1235], [2950, 1258], [3190, 1236], [2350, 1385], [2590, 1400], [2830, 1386], [3070, 1402]];
+  function card(k) {
+    if (W.cards[k]) return W.cards[k];
+    const s = (st().prints || []).find((x) => x.id === k);
+    if (!s) return null;
+    const [x, y] = SLOT[s.n % SLOT.length];
+    return { x, y, w: 205, r: (art.hash(k) % 7) - 3, slip: 1, cap: E.fmtClock(s.t), html: `<div class="pp"><div class="pp-t">glasshouse.app/messages</div><b>${esc(s.who)}</b><p>${esc(s.x)}</p></div>` };
+  }
+  const cardIds = () => [...Object.keys(W.cards), ...(st().prints || []).map((s) => s.id)].filter((k) => wall().pins[k]);
+
+  /* ---------- what belongs together ---------- */
+  const TIE = Object.entries(W.ties).map(([id, t]) => { const need = t.need.map((n) => [].concat(n)); return { id, need, all: new Set([...need.flat(), ...(t.more || [])]), tag: t.tag || {}, big: t.big }; });
+  const both = (a, b) => TIE.filter((t) => t.all.has(a) && t.all.has(b));
+  const isTied = (a, b) => wall().links.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+  const tagOf = (a, b) => { for (const t of both(a, b)) { const x = t.tag[a + '|' + b] || t.tag[b + '|' + a]; if (x) return x; } return ''; };
+  /* everything it takes, hanging from one string */
+  function whole(t) {
+    const L = wall().links.filter(([a, b]) => t.all.has(a) && t.all.has(b)), left = new Set(L.flat());
+    while (left.size) {
+      const g = new Set([left.values().next().value]); let n = 0;
+      while (n !== g.size) { n = g.size; L.forEach(([a, b]) => { if (g.has(a) || g.has(b)) { g.add(a); g.add(b); } }); }
+      if (t.need.every((alt) => alt.some((k) => g.has(k)))) return [...g];
+      g.forEach((k) => left.delete(k));
+    }
+    return null;
+  }
 
   /* ---------- printing ---------- */
   let printT = 0, heardPrint = -1e9;
-  /* the printer is only worth hearing when it's something you need, and not over and over */
-  const useful = (ids) => open().some((d) => W.ask[d.id].need.some((k) => ids.includes(k)));
+  /* the printer is only worth hearing now and then */
   function printer(ids) {
     const n = performance.now();
-    if (snd.clipState() || n - heardPrint < 150000 || !useful(ids)) return;
+    if (snd.clipState() || n - heardPrint < 150000) return;
     heardPrint = n;
     const h = snd.fx('print', 0.22, { fade: 200 }); if (h) setTimeout(() => h.stop(700), 1300);
   }
@@ -32,20 +55,27 @@
     add.forEach((k) => { w.pins[k] = 1; w.isNew[k] = 1; });
     if (quiet || !st().started) return;
     clearTimeout(printT);
-    printT = setTimeout(() => { printer(add); if (!U.on && GH.UI.printed) GH.UI.printed(add); if (U.on) draw(); }, 700);
+    printT = setTimeout(() => { const loud = add.filter((k) => !W.cards[k].quiet); if (!loud.length) return; printer(loud); if (!U.on && GH.UI.printed) GH.UI.printed(loud); if (U.on) draw(); }, 700);
   }
-  const news = () => Object.keys(wall().isNew).length + open().filter((d) => !wall().isNew['q:' + d.id] && !wall().done['s:' + d.id]).length;
+  /* a message, printed before it can be taken back */
+  function slip(th, m, who) {
+    if (m.k) { if (E.has('pr_' + m.k)) return; E.set('pr_' + m.k); if (W.slipEv[m.k]) E.addEv(W.slipEv[m.k]); collect(true); GH.UI.printed([m.k]); return snd.fx('print', 0.22, { fade: 200 }); }
+    const P = (st().prints = st().prints || []);
+    if (P.some((x) => x.x === m.x && x.th === th)) return;
+    const n = P.length ? P[P.length - 1].n + 1 : 0, s = { id: 'p_' + n, n, th, who, x: m.x, t: m.t };
+    P.push(s); if (P.length > SLOT.length) toss(P[0].id);
+    wall().pins[s.id] = 1; wall().isNew[s.id] = 1;
+    GH.UI.printed([s.id]); snd.fx('print', 0.22, { fade: 200 }); E.changed();
+  }
+  function toss(k) { st().prints = (st().prints || []).filter((x) => x.id !== k); delete wall().pins[k]; delete wall().isNew[k]; wall().links = wall().links.filter((l) => !l.includes(k)); E.changed(); }
+  const news = () => Object.keys(wall().isNew).filter((k) => wall().pins[k]).length;
 
   /* ---------- markup ---------- */
   const tape = (n) => `<i class="tp" style="--t:${((art.hash(n) % 17) - 8).toFixed(0)}deg;--tx:${(art.hash(n + 'x') % 24) - 12}px"></i>`;
   function cardHtml(k) {
-    const c = W.cards[k], photo = c.img && !c.img.startsWith('doc:');
+    const c = card(k), photo = c.img && !c.img.startsWith('doc:');
     const body = c.html ? c.html : A.media(c.img);
-    return `<div class="kc ${photo ? 'ph1' : c.img ? 'dc' : 'pr1'}${wall().isNew[k] ? ' new' : ''}" data-card="${k}" style="left:${c.x}px;top:${c.y}px;width:${c.w}px;--r:${c.r}deg">${tape(k)}<div class="kc-b">${body}</div><span class="kc-c">${esc(c.cap || '')}</span></div>`;
-  }
-  function askHtml(d) {
-    const q = W.ask[d.id], ok = st().solved[d.id];
-    return `<div class="wq${ok ? ' ok' : ''}${q.order ? ' big' : ''}${U.arm === d.id ? ' arm' : ''}" data-q="${d.id}" style="left:${q.x}px;top:${q.y}px;--r:${(art.hash(d.id) % 9) - 4}deg"><i class="pin"></i><p>${esc(q.q)}</p>${ok ? `<div class="wa">${esc(q.a)}</div>` : ''}</div>`;
+    return `<div class="kc ${photo ? 'ph1' : c.img ? 'dc' : 'pr1'}${wall().isNew[k] ? ' new' : ''}${U.arm === k ? ' arm' : ''}" data-card="${k}" style="left:${c.x}px;top:${c.y}px;width:${c.w}px;--r:${c.r}deg">${tape(k)}<div class="kc-b">${body}</div><span class="kc-c">${esc(c.cap || '')}</span></div>`;
   }
   function build() {
     let e = el();
@@ -60,44 +90,37 @@
   }
   function draw() {
     const e = build();
-    $('.wv-c', e).innerHTML = cardIds().map(cardHtml).join('') + qs().map(askHtml).join('');
+    $('.wv-c', e).innerHTML = cardIds().map(cardHtml).join('');
     strings();
     hint();
   }
   function hint(t) {
-    const h = $('.wv-h'), o = open()[0];
-    if (!h) return;
-    const n = o ? W.ask[o.id].need.length - (wall().links[o.id] || []).length : 0;
-    h.textContent = t != null ? t : !o ? '' : U.arm ? 'Now click what answers it.' : Object.keys(st().solved).length < 2 ? `Drag string from the question to ${n === 1 ? 'one more thing' : ['', 'one thing', 'two things', 'three things'][n] || n + ' things'} that answer it. Click anything to look closer.` : '';
+    const h = $('.wv-h'); if (!h) return;
+    const n = cardIds().length, w = wall();
+    h.textContent = t != null ? t : U.arm ? 'Now click what it belongs with.' : !w.links.length && n > 1 ? (w.miss > 2 ? 'If two things belong together, the string holds. If they don’t, it falls off. That’s all it does.' : 'Drag from one thing to another to tie string between them. Click anything to look closer.') : '';
   }
 
   /* ---------- string ---------- */
   const box = (sel) => { const n = $(sel); if (!n) return null; return { x: n.offsetLeft + n.offsetWidth / 2, y: n.offsetTop + 12 }; };
-  const pinOf = (id) => box(id.startsWith('d_') ? `.wq[data-q="${id}"]` : `.kc[data-card="${id}"]`);
+  const pinOf = (id) => box(`.kc[data-card="${id}"]`);
   function path(a, b, sag) { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 + sag; return `M${a.x} ${a.y}Q${mx} ${my + sag} ${b.x} ${b.y}`; }
   const slack = (a, b) => 14 + Math.min(70, Math.hypot(a.x - b.x, a.y - b.y) * 0.1);
   const yarn = (d, cls = '') => `<g class="yn ${cls}"><path class="y0" d="${d}"/><path class="y1" d="${d}"/><path class="y2" d="${d}"/></g>`;
-  function segs(id) {
-    const q = W.ask[id], L = wall().links[id] || [];
-    if (!q.order) return L.map((k) => [id, k]);
-    return L.map((k, i) => [i ? L[i - 1] : id, k]);
-  }
+  const mid = (a, b, sag) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + sag });
+  const label = (t, a, b, sag) => { const m = mid(a, b, sag), w = t.length * 11 + 26, r = (art.hash(t) % 9) - 4; return `<g class="ytag" transform="translate(${m.x} ${m.y}) rotate(${r})"><rect x="${-w / 2}" y="-19" width="${w}" height="38"/><text text-anchor="middle" y="9">${esc(t)}</text></g>`; };
   function strings() {
     const s = $('.ws.top');
     if (!s) return;
-    let h = '';
-    qs().forEach((d) => {
-      const ok = st().solved[d.id];
-      if (ok && !(wall().links[d.id] || []).length) wall().links[d.id] = W.ask[d.id].need.slice();
-      segs(d.id).forEach(([f, t]) => {
-        const a = pinOf(f), b = pinOf(t);
-        if (!a || !b) return;
-        const k = d.id + '|' + t, x = U.extra[k];
-        h += yarn(path(a, b, x != null ? x : ok ? 2 : slack(a, b)), ok ? 'ok' : '') + `<circle class="wpn" cx="${b.x}" cy="${b.y}" r="7"/>`;
-      });
+    let h = '', tags = '';
+    wall().links.forEach(([x, y]) => {
+      const a = pinOf(x), b = pinOf(y); if (!a || !b) return;
+      const e = U.extra[x + '|' + y], sag = e != null ? e : 3, t = tagOf(x, y);
+      h += yarn(path(a, b, sag), 'ok') + `<circle class="wpn" cx="${a.x}" cy="${a.y}" r="7"/><circle class="wpn" cx="${b.x}" cy="${b.y}" r="7"/>`;
+      if (t && U.fresh !== x + '|' + y) tags += label(t, a, b, sag);
     });
-    if (U.drag && U.drag.kind === 'string') { const a = pinOf(U.drag.from), b = U.drag.p; if (a) h += yarn(path(a, b, slack(a, b) * 0.8 + U.drag.wob), 'live') + `<circle class="wpn" cx="${b.x}" cy="${b.y}" r="7"/>`; }
-    s.innerHTML = h;
+    if (U.temp) { const a = pinOf(U.temp[0]), b = pinOf(U.temp[1]), e = U.extra.temp; if (a && b) h += yarn(path(a, b, e != null ? e : slack(a, b))) + `<circle class="wpn" cx="${a.x}" cy="${a.y}" r="7"/><circle class="wpn" cx="${b.x}" cy="${b.y}" r="7"/>`; }
+    if (U.drag && U.drag.kind === 'string' && U.drag.m) { const a = pinOf(U.drag.from), b = U.drag.p; if (a) h += yarn(path(a, b, slack(a, b) * 0.8 + U.drag.wob), 'live') + `<circle class="wpn" cx="${a.x}" cy="${a.y}" r="7"/><circle class="wpn" cx="${b.x}" cy="${b.y}" r="7"/>`; }
+    s.innerHTML = h + tags;
   }
   /* a string settling after it's been let go or pulled tight */
   function settle(key, from, to, ms = 700, wob = 26) {
@@ -113,70 +136,47 @@
       step();
     });
   }
-  function drop(id, keys) {
-    const s = $('.ws.top'), P = segs(id).filter(([, t]) => keys.includes(t)).map(([f, t]) => [pinOf(f), pinOf(t)]).filter((x) => x[0] && x[1]);
-    wall().links[id] = (wall().links[id] || []).filter((k) => !keys.includes(k));
+  function fall(x, y) {
+    const s = $('.ws.top'), a = pinOf(x), b = pinOf(y);
     strings();
-    if (quick() || !s) return;
-    P.forEach(([a, b]) => {
-      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.innerHTML = yarn(path(a, b, slack(a, b))); s.appendChild(g);
-      const t0 = performance.now();
-      const f = () => { const t = (performance.now() - t0) / 600; if (t >= 1) return g.remove(); const y = b.y + t * t * 700, x = b.x + (a.x - b.x) * t * 0.5; g.querySelectorAll('path').forEach((p) => p.setAttribute('d', path(a, { x, y }, slack(a, b) * (1 - t)))); g.style.opacity = 1 - t * t; requestAnimationFrame(f); };
-      f();
-    });
+    if (quick() || !s || !a || !b) return;
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.innerHTML = yarn(path(a, b, slack(a, b))); s.appendChild(g);
+    const t0 = performance.now();
+    const f = () => { const t = (performance.now() - t0) / 600; if (t >= 1) return g.remove(); if (!g.isConnected) s.appendChild(g); const y1 = b.y + t * t * 700, x1 = b.x + (a.x - b.x) * t * 0.5; g.querySelectorAll('path').forEach((p) => p.setAttribute('d', path(a, { x: x1, y: y1 }, slack(a, b) * (1 - t)))); g.style.opacity = 1 - t * t; requestAnimationFrame(f); };
+    f();
   }
 
-  /* ---------- tying and answers ---------- */
-  function tie(id, k) {
-    if (U.busy || st().solved[id]) return;
-    const q = W.ask[id], L = (wall().links[id] = wall().links[id] || []);
-    if (L.includes(k)) { drop(id, q.order ? L.slice(L.indexOf(k)) : [k]); snd.fx('paper', 0.4); E.save(); return; }
-    if (L.length >= q.need.length) return;
-    L.push(k);
-    snd.fx('twang', 0.9, { rate: 0.9 + Math.random() * 0.25 });
-    const a = pinOf(q.order && L.length > 1 ? L[L.length - 2] : id), b = pinOf(k);
-    if (a && b) settle(id + '|' + k, slack(a, b) * 1.7, slack(a, b));
-    E.save(); hint();
-    if (L.length === q.need.length) { U.arm = null; return check(id); }
+  /* ---------- tying ---------- */
+  async function tie(x, y) {
+    if (U.busy || x === y || isTied(x, y) || !card(x) || !card(y)) return;
+    U.busy = true; U.arm = null; U.temp = [x, y];
+    try {
+      const a = pinOf(x), b = pinOf(y);
+      snd.fx('twang', 0.9, { rate: 0.9 + Math.random() * 0.25 });
+      if (a && b) settle('temp', slack(a, b) * 1.7, slack(a, b));
+      await pause(820);
+      const T = both(x, y);
+      U.temp = null; delete U.extra.temp;
+      if (!T.length) { wall().miss++; snd.fx('paper', 0.6); fall(x, y); hint(); E.save(); return; }
+      const key = x + '|' + y;
+      wall().links.push([x, y]); U.fresh = key;
+      snd.fx('twang', 1, { rate: 1.2 }); settle(key, a && b ? slack(a, b) : 30, 3, 520, 16);
+      await pause(420); if (tagOf(x, y)) snd.fx('marker', 0.6);
+      await pause(260); U.fresh = null; strings(); hint(); E.save();
+      for (const t of T) { const g = !st().solved[t.id] && whole(t); if (g) await done(t, g); }
+    } finally { U.busy = false; U.temp = null; U.fresh = null; draw(); E.changed(); }
   }
-  async function check(id) {
-    U.busy = true;
-    const q = W.ask[id], L = wall().links[id];
-    await pause(850);
-    const right = q.order ? q.need.every((k, i) => L[i] === k) : q.need.every((k) => L.includes(k));
-    if (!right) {
-      const n = (st().tries[id] = (st().tries[id] || 0) + 1);
-      let bad = q.order ? L.slice(L.findIndex((k, i) => k !== q.need[i])) : L.filter((k) => !q.need.includes(k));
-      const good = L.length - bad.length;
-      snd.fx('paper', 0.7); drop(id, bad);
-      GH.UI.think(q.order ? 'No. That’s not the order.' : good === 1 ? 'One of those belongs. The rest doesn’t.' : good ? 'Part of that’s right.' : n === 1 ? 'No. That doesn’t hold together.' : 'No.');
-      U.busy = false; hint(); E.changed();
-      return;
-    }
-    await solve(id);
-    U.busy = false;
-  }
-  async function solve(id) {
-    const q = W.ask[id], d = S.ded.find((x) => x.id === id), big = id === 'd_alive' || id === 'd_final';
+  /* no answer gets written up. the lamp dims, and you look at it. */
+  async function done(t, g) {
     hint('');
-    frame([id, ...q.need], 900);
-    el().classList.add('foc');
-    await pause(950);
-    for (const k of wall().links[id]) { const a = pinOf(id), b = pinOf(k); snd.fx('twang', 1, { rate: 1.15 }); settle(id + '|' + k, a && b ? slack(a, b) : 30, 2, 520, 16); await pause(230); }
-    snd.fx('hit', big ? 1.1 : 0.8);
-    await pause(big ? 700 : 300);
-    const n = $(`.wq[data-q="${id}"]`);
-    if (n) {
-      n.classList.add('ok');
-      const w = document.createElement('div'); w.className = 'wa'; n.appendChild(w);
-      snd.fx('marker', 0.8);
-      for (let i = 1; i <= q.a.length; i++) { w.textContent = q.a.slice(0, i); await pause(big ? 60 : 42); }
-    }
-    await pause(big ? 1600 : 900);
+    frame(g, 1000); el().classList.add('foc');
+    await pause(1000);
+    snd.fx('hit', t.big ? 1.1 : 0.7);
+    if (t.big && GH.A.hush) GH.A.hush();
+    await pause(t.big ? 3600 : 1300);
     el().classList.remove('foc');
-    wall().done['s:' + id] = 1;
-    E.solve(id, d.b.map((b) => b[1]));
-    draw();
+    E.solve(t.id);
+    await pause(200);
   }
 
   /* ---------- camera ---------- */
@@ -191,7 +191,7 @@
   }
   function frame(ids, ms = 0) {
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-    ids.forEach((id) => { const n = $(id.startsWith('d_') ? `.wq[data-q="${id}"]` : `.kc[data-card="${id}"]`); if (!n) return; x0 = Math.min(x0, n.offsetLeft); y0 = Math.min(y0, n.offsetTop); x1 = Math.max(x1, n.offsetLeft + n.offsetWidth); y1 = Math.max(y1, n.offsetTop + n.offsetHeight); });
+    ids.forEach((id) => { const n = $(`.kc[data-card="${id}"]`); if (!n) return; x0 = Math.min(x0, n.offsetLeft); y0 = Math.min(y0, n.offsetTop); x1 = Math.max(x1, n.offsetLeft + n.offsetWidth); y1 = Math.max(y1, n.offsetTop + n.offsetHeight); });
     if (x1 < 0) { V.x = BW / 2; V.y = BH / 2; V.z = 0.1; return cam(ms); }
     V.x = (x0 + x1) / 2; V.y = (y0 + y1) / 2; V.z = Math.min(innerWidth / (x1 - x0 + 170), (innerHeight - 90) / (y1 - y0 + 150), 1.15); cam(ms);
   }
@@ -200,11 +200,12 @@
 
   /* ---------- looking closely ---------- */
   function look(k) {
-    const c = W.cards[k], L = $('.wl'), o = open(), can = o.length && !U.busy;
+    const c = card(k), L = $('.wl');
+    if (!c) return;
     U.look = k;
     delete wall().isNew[k];
     const doc = c.img && c.img.startsWith('doc:');
-    L.innerHTML = `<div class="wl-c ${c.html ? 'pr1' : doc ? 'dc' : 'ph1'}"><div class="kc-b">${c.html || A.media(c.img)}</div><span class="kc-c">${esc(c.cap || '')}</span></div><div class="wl-a">${can ? o.map((d) => `<button data-wt="${d.id}|${k}">${(wall().links[d.id] || []).includes(k) ? 'Take the string off' : 'Tie string to'} <b>“${esc(W.ask[d.id].q)}”</b></button>`).join('') : ''}${c.img ? `<button data-wo="${c.img}">Open on the computer</button>` : ''}<button data-wx="1">Put it back</button></div>`;
+    L.innerHTML = `<div class="wl-c ${c.html ? 'pr1' : doc ? 'dc' : 'ph1'}"><div class="kc-b">${c.html || A.media(c.img)}</div><span class="kc-c">${esc(c.cap || '')}</span></div><div class="wl-a"><button data-wa="${k}">Tie string from this</button>${c.img ? `<button data-wo="${c.img}">Open on the computer</button>` : ''}${c.slip ? `<button data-wd="${k}">Throw it away</button>` : ''}<button data-wx="1">Put it back</button></div>`;
     L.hidden = false;
     snd.fx('paper', 0.35);
     if (c.img && !doc) snd.place(c.img, 0.8);
@@ -217,10 +218,10 @@
       if (ev.button > 0 || ev.target.closest('.wl, .wv-d, .wv-z')) return;
       pts.set(ev.pointerId, ev);
       if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); U.drag = null; return; }
-      const q = ev.target.closest('.wq'), c = ev.target.closest('.kc');
+      const c = ev.target.closest('.kc');
       const p0 = { cx: ev.clientX, cy: ev.clientY, vx: V.x, vy: V.y, m: 0 };
-      if (q && !st().solved[q.dataset.q] && !U.busy) { const o = W.ask[q.dataset.q], L = wall().links[q.dataset.q] || []; U.drag = { ...p0, kind: 'string', q: q.dataset.q, from: o.order && L.length ? L[L.length - 1] : q.dataset.q, p: toBoard(ev), wob: 0 }; }
-      else U.drag = { ...p0, kind: 'pan', card: c && c.dataset.card };
+      if (c && !U.busy) U.drag = { ...p0, kind: 'string', from: c.dataset.card, p: toBoard(ev), wob: 0 };
+      else U.drag = { ...p0, kind: 'pan' };
       ev.preventDefault();
     });
     window.addEventListener('pointermove', (ev) => {
@@ -234,7 +235,7 @@
       if (D.kind === 'pan') { V.x = D.vx - dx / V.z; V.y = D.vy - dy / V.z; cam(); e.classList.add('grab'); }
       else {
         D.wob = D.wob * 0.7 + (ev.movementY || 0) * 0.5; D.p = toBoard(ev); strings();
-        const c = under(ev, '.kc'); e.querySelectorAll('.kc.hot').forEach((n) => n !== c && n.classList.remove('hot')); if (c) c.classList.add('hot');
+        const c = under(ev, '.kc'); e.querySelectorAll('.kc.hot').forEach((n) => n !== c && n.classList.remove('hot')); if (c && c.dataset.card !== D.from) c.classList.add('hot');
       }
     });
     const up = (ev) => {
@@ -245,13 +246,11 @@
       if (D.kind === 'string') {
         const c = D.m && under(ev, '.kc');
         strings();
-        if (c) tie(D.q, c.dataset.card);
-        else if (!D.m) { U.arm = U.arm === D.q ? null : D.q; draw(); }
+        if (c && c.dataset.card !== D.from) tie(D.from, c.dataset.card);
+        else if (!D.m) { if (U.arm && U.arm !== D.from) tie(U.arm, D.from); else if (U.arm) { U.arm = null; draw(); } else look(D.from); }
         return;
       }
-      if (D.m) return;
-      if (D.card) { if (U.arm) tie(U.arm, D.card); else look(D.card); }
-      else if (U.arm) { U.arm = null; draw(); }
+      if (!D.m && U.arm) { U.arm = null; draw(); }
     };
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', (ev) => { pts.delete(ev.pointerId); U.drag = null; strings(); });
@@ -261,7 +260,8 @@
       if (ev.target.classList.contains('wl')) return unlook();
       if (!t) return;
       if (t.dataset.wx) return unlook();
-      if (t.dataset.wt) { const [q, k] = t.dataset.wt.split('|'); unlook(); return tie(q, k); }
+      if (t.dataset.wa) { const k = t.dataset.wa; unlook(); U.arm = k; return draw(); }
+      if (t.dataset.wd) { const k = t.dataset.wd; unlook(); toss(k); snd.fx('paper', 0.5); return draw(); }
       if (t.dataset.wo) { const im = t.dataset.wo; unlook(); return GH.UI.open('photos', im); }
       if (t.dataset.wz) { V.z *= +t.dataset.wz; return cam(250); }
       if (t.classList.contains('wv-d')) down();
@@ -274,21 +274,20 @@
     if (U.on) return;
     U.on = true;
     collect(true); draw();
-    const o = open()[0], w = wall();
-    const e = el(); e.classList.add('vis');
+    const w = wall(), e = el(); e.classList.add('vis');
     $('#root').classList.add('up');
     snd.fx('chair', 0.4); snd.place(null);
-    const nw = Object.keys(w.isNew);
-    if (o) frame([o.id, ...W.ask[o.id].need.filter((k) => w.pins[k])]); else frame(cardIds().slice(-4));
-    const z = V.z; V.z = z * 0.8; cam(); V.z = Math.max(z * (o ? 0.82 : 0.9), 0.1); requestAnimationFrame(() => cam(1100));
-    if (useful(nw)) setTimeout(() => U.on && snd.fx('tape', 0.16), 700);
-    setTimeout(() => { w.isNew = {}; open().forEach((d) => (w.done['s:' + d.id] = 1)); E.changed(); }, 2600);
-    if (!st().f.wall_seen) { E.set('wall_seen'); setTimeout(() => GH.UI.think('Okay. Start with what I know.'), quick() ? 1 : 1400); }
+    const nw = Object.keys(w.isNew).filter((k) => w.pins[k]);
+    if (w.isNew.k_me) frame(['k_me']); else if (cardIds().length < 9) frame(cardIds()); else if (nw.length && nw.length < 5) frame(nw); else frame([]);
+    const z = V.z; V.z = z * 0.8; cam(); V.z = Math.max(z * 0.86, 0.1); requestAnimationFrame(() => cam(1100));
+    if (nw.length && Math.random() < 0.4) setTimeout(() => U.on && snd.fx('tape', 0.14), 700);
+    setTimeout(() => { w.isNew = {}; E.changed(); }, 2600);
+    E.set('wall_seen');
     E.changed();
   }
   function down() {
     if (!U.on) return;
-    U.on = false; U.arm = null; U.drag = null; unlook();
+    U.on = false; U.arm = null; U.drag = null; U.temp = null; unlook();
     $('#root').classList.remove('up');
     snd.fx('chair', 0.25, { rate: 1.15 });
     setTimeout(() => { if (!U.on && el()) el().classList.remove('vis'); }, 950);
@@ -301,7 +300,7 @@
     const e = el(), b = $('.wv-b');
     e.classList.add('vis', 'tour'); $('#root').classList.add('up');
     snd.fx('chair', 0.9); snd.place(null);
-    frame(['d_alive']); V.z = Math.min(V.z, 0.95); cam(0);
+    frame(cardIds().filter((k) => k === 'k_luna' || k === 'k_reset')); V.z = Math.min(V.z, 0.95); cam(0);
     await c.wait(3200);
     const q = $('.kc[data-card="k_quarry"]') || $('.kc');
     if (q && !c.off) {
@@ -312,5 +311,5 @@
     c.say(''); e.classList.remove('tour'); down();
     await c.wait(700);
   }
-  GH.WALL = { tour, up, down, draw, collect, news, tie, look, frame, get on() { return U.on; }, get busy() { return U.busy; }, view: V, open };
+  GH.WALL = { tour, up, down, draw, collect, news, tie, look, frame, slip, card, get on() { return U.on; }, get busy() { return U.busy; }, view: V };
 })();

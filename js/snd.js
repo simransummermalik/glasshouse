@@ -70,7 +70,7 @@
     a_lake: 'ns_full ns_web lakeLanterns dockFog summerLake mistDawn stones snowDock lanterns24 rufus twoLanterns waterTower',
     a_fest: 'lanternGirls gz_wide gz_cider gz_release paperTable candles', a_stage: 'gz_stage grad', a_boat: 'eli_dock nj_bow halfmoon', a_party: 'caleb_party sparkler',
     a_laundry: 'n_luna laundromat', a_city: 'halcott busStop delancey bridgeCity windowBoxes', a_fire: 'fireworks', a_site: 'siteLights siteOffice truck17 quarryFence concrete',
-    a_woods: 'forestPath mothLamp porches boathouseNight porchLight searchParty ns_crop emptyRoad patrolNight',
+    a_woods: 'forestPath mothLamp porches boathouseNight porchLight searchParty ns_crop nsWheel emptyRoad patrolNight',
   };
   const placeOf = {};
   Object.keys(PLACE).forEach((k) => PLACE[k].split(' ').forEach((i) => (placeOf[i] = k)));

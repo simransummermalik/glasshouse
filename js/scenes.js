@@ -267,6 +267,28 @@
     return c;
   };
 
+  /* ---------- a year of goodnights, on a phone nobody picks up ---------- */
+  async function nights(door) {
+    const c = stage('sx-dark', '<div class="sx-dk"></div>' + phone() + '<p class="sx-t"></p>'), ph = c.$('.sx-ph'), who = door ? 'Goodnight, Sam.' : 'Goodnight, baby.';
+    snd.room(0); clock(c, '2017-10-15 06:12'); await c.wait(1100); c.el.classList.add('sx-on'); ph.classList.add('lit');
+    const pin = door ? note(c, 'phone', 'Juni', 'Missed calls (6)', 'now', 'vmn') : note(c, 'phone', 'LUCKY STAR LNDRMT', 'Missed call. No message', 'now', 'vmn'); shortBuzz(c, 0.7); await c.wait(3200);
+    const N = [['2017-10-15 23:41', who, 2600], ['2017-10-16 23:50', who, 1900], ['2017-10-19 23:38', who, 1100], ['2017-11-23 21:15', door ? 'I set your place. I don’t know why I did that.' : 'I set her place again. Come home if you can.', 2900], ['2017-12-24 23:10', door ? 'Your stocking is next to hers now.' : 'I hung it up again. I couldn’t not.', 2900], ['2018-01-11 23:30', who, 800], ['2018-02-20 23:44', who, 600], ['2018-03-14 23:20', who, 480], ['2018-04-30 23:55', who, 400], ['2018-06-09 23:59', door ? 'She’s 21 today. We lit one for you.' : 'She’d be 21. Goodnight, my girl.', 2700], ['2018-07-08 23:47', who, 420], ['2018-08-18 23:44', who, 380], ['2018-09-21 23:51', who, 380], ['2018-10-13 23:58', 'Tomorrow is a year. ' + who, 2600]];
+    let p = null;
+    for (const [t, x, ms] of N) { if (c.off) break; ph.classList.add('turn'); await c.wait(150); ph.classList.remove('turn'); if (p) p.remove(); clock(c, t); const d = Math.floor((E.parse(t) - E.parse('2017-10-15 06:12')) / 864e5); pin.querySelector('small').textContent = d < 1 ? 'today' : d < 30 ? d + ' days ago' : Math.floor(d / 30) + ' months ago'; p = note(c, 'diane', 'Mom', x); shortBuzz(c, 0.35); await c.wait(ms); }
+    if (p) p.remove(); clock(c, '2018-10-14 23:30'); pin.querySelector('small').textContent = '1 year ago'; await c.wait(3200);
+    note(c, 'gh', door ? 'samhale' : 'ninth.hours', 'posted for the first time in 365 days.', 'now', 'hot'); if (!c.off) { GH.sfx.notify(); shortBuzz(c, 0.9); }
+    await c.wait(5200); setTimeout(() => leave(c), 70);
+  }
+
+  /* ---------- a good year ---------- */
+  async function months(N) {
+    const c = stage('sx-dark', '<div class="sx-dk"></div>' + phone() + '<p class="sx-t"></p>'), ph = c.$('.sx-ph');
+    snd.room(0); clock(c, N[0][0]); await c.wait(1000); c.el.classList.add('sx-on'); ph.classList.add('lit');
+    let p = null;
+    for (const [t, who, name, x, ms] of N) { if (c.off) break; ph.classList.add('turn'); await c.wait(160); ph.classList.remove('turn'); if (p) p.remove(); clock(c, t); p = note(c, who, name, x); shortBuzz(c, 0.4); await c.wait(ms); }
+    setTimeout(() => leave(c), 70);
+  }
+
   /* ---------- the moth ---------- */
   let bug = null;
   function moth(life = 75000) {
@@ -305,6 +327,6 @@
 
   GH.SC = {
     async play(n) { if (cur) { const o = cur; o.skip(); } if (bug && n > 2) bug.end(); if (!SC[n]) return; const c = await SC[n](); setTimeout(() => leave(c), 70); },
-    skip: () => cur && cur.skip(), moth, glyph: g, video, get on() { return !!cur; },
+    skip: () => cur && cur.skip(), moth, glyph: g, video, nights, months, get on() { return !!cur; },
   };
 })();

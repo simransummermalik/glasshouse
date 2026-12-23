@@ -9,6 +9,9 @@
   const P = (id) => W.people[id];
   const snd = GH.snd, AUD = GH.AUD || {};
   const ui = (A.ui = { tr: {}, att: false, q: '', tab: {}, gal: {}, liked: {}, sel: {}, wrong: {}, dq: '', mq: '', info: false, menu: false, login: '', loginErr: 0, apw: '', apwErr: 0, code: '', codeErr: 0, pvMsg: null, lowresNoted: 0, newConfirm: 0 });
+  /* the room goes quiet when you've seen something */
+  let hushT = 0, hushTo = 0;
+  A.hush = (ms = 7500) => { if (E.speed && E.speed < 0.5) return; hushTo = Date.now() + ms; snd.music(null, 0, 120); snd.bed('room', null, 0, 90); snd.place(null); clearTimeout(hushT); hushT = setTimeout(() => { if (UI().shell()) { snd.room(1); E.changed(); } }, ms); };
   const POST = (A.POST = {});
   W.posts.forEach((p) => (POST[p.id] = p));
 
@@ -43,7 +46,7 @@
   function av(id, size = 40, link = true) {
     const p = P(id);
     if (!p) return `<span class="av" style="--s:${size}px">${art.avatar({}, size)}</span>`;
-    const a = gone(id) ? { logo: 'blank' } : p.av;
+    const a = gone(id) || (ui.faceless && id !== 'sam') ? {} : p.av;
     const act = link && !gone(id) ? ` data-act="prof" data-arg="${id}"` : '';
     return `<span class="av"${act} style="--s:${size}px">${art.avatar(a, size)}</span>`;
   }
@@ -67,12 +70,14 @@
     E.clue(I.clues || []);
     if (I.ev) E.addEv(I.ev);
     if (I.view) E.run(I.view);
+    if (I.hush === 1) A.hush();
   }
   const logo = () => `<span class="ghl">${art.appIcon('gh')}</span>`;
   A.logo = logo;
 
   /* things seen on screen (IntersectionObserver in the shell calls this) */
   A.seen = (key) => {
+    if (GH.OT.busy) return;   // he's the one scrolling, not you
     if (st().seen[key]) return;
     st().seen[key] = 1;
     const i = key.indexOf(':'), k = key.slice(0, i), id = key.slice(i + 1);
@@ -161,7 +166,9 @@
     ['resort', 'Lakeshore Pines', 'lakeshorepines.com', 'Live where you vacation. Pre-construction pricing ends 12/31.'],
   ];
   const ad = (i) => { const [im, t, u, x] = ADS[i % ADS.length]; return `<button class="ad" data-act="nah"><span class="ad-i">${art.scene(im)}</span><b>${t}</b><small>${u}</small><span>${x}</span></button>`; };
+  const later = () => st().clock > 3000;   // next summer
   function trending() {
+    if (later()) return [['The Pines Spa', 'Grand opening weekend'], ['Bean Supper', 'Raised $388 for the furnace'], ['Oreo', 'Local cat celebrates ten months home']];
     const c = st().clock, k = (n) => (n >= 1000 ? (n / 1000).toFixed(1) + 'K' : n);
     const L = [['#BringJuniHome', `${k(Math.round(1900 + 6200 * (1 - Math.exp(-Math.max(0, c - 1428) / 130))))} people talking about this`]];
     if (c >= 1490) L.push(['Sam Hale', 'Terri Vance and others are asking questions']);
@@ -175,8 +182,8 @@
   function side() {
     const a = st().acct, h = Math.floor(st().clock / 60);
     const pym = (a === 'sam' ? ['kim', 'eli', 'coach'] : ['ash', 'dale', 'quinn']).map((id) => `<div class="pym">${av(id, 40)}<div><b class="lnk" data-act="prof" data-arg="${id}">${esc(nm(id))}</b><small>${id === 'kim' ? 4 : id === 'quinn' ? 2 : 11} mutual neighbors</small><button data-act="follow">${ic('users')}Add neighbor</button></div></div>`).join('');
-    return `<aside class="gh-side"><div class="bx sd-ev">${ic('cal')}<span><b>Lantern Night 2017</b> was ${st().clock < 1440 + 0 && h < 24 ? 'today' : 'yesterday'}. 214 people went.</span></div>
-      <div class="bx sd-ev"><span class="cake">🎂</span><span>${st().clock < 1440 ? '<b>Marge Pelletier</b> and <b>1 other</b> have birthdays today' : 'It’s <b>Dale Cusack’s</b> birthday today'}.</span></div>
+    return `<aside class="gh-side"><div class="bx sd-ev">${ic('cal')}<span>${later() ? '<b>Lantern Night 2018</b> is in 10 weeks. You’re going.' : `<b>Lantern Night 2017</b> was ${st().clock < 1440 + 0 && h < 24 ? 'today' : 'yesterday'}. 214 people went.`}</span></div>
+      <div class="bx sd-ev"><span class="cake">🎂</span><span>${later() ? '<b>Hank Dorsey</b> has a birthday today' : st().clock < 1440 ? '<b>Marge Pelletier</b> and <b>1 other</b> have birthdays today' : 'It’s <b>Dale Cusack’s</b> birthday today'}.</span></div>
       <div class="bx"><h3>Trending in Wren Hollow</h3>${trending().map(([t, d]) => `<button class="sd-t" data-act="srch" data-arg="${esc(t)}"><b>${esc(t)}</b><span>${d}</span></button>`).join('')}</div>
       <div class="bx"><h3>Sponsored <a data-act="nah">Create ad</a></h3>${ad(a === 'sam' ? 0 : 1)}${ad(2)}</div>
       <div class="bx"><h3>People you may know <a data-act="nah">See all</a></h3>${pym}</div>
@@ -187,7 +194,7 @@
     const a = st().acct, h = st().clock;
     const on = (a === 'sam' ? ['diane', 'bex', 'kev', 'tyler', 'terri', 'ash', 'rita', 'marge', 'dale', 'coach'] : ['bex', 'terri', 'tyler', 'kev', 'gwen', 'ash', 'rita', 'dale', 'marge', 'coach']);
     const till = { diane: 9999, bex: 1530, kev: 1490, tyler: 1900, terri: 1900, ash: 1475, rita: 1470, marge: 1450, dale: 1900, coach: 1445, gwen: 1500 };
-    return `<aside class="gh-chat"><h4>Contacts</h4>${on.map((id) => { const o = h < till[id]; const m = h - till[id]; const th = Object.keys(W.threads).find((k) => W.threads[k].with === id && owns(k) && E.threadMsgs(k).length); return `<button data-act="${th ? 'go' : 'prof'}" data-arg="${th ? 'inbox/' + th : id}">${av(id, 26, false)}<span>${esc(nm(id))}</span>${o ? '<i></i>' : `<small>${m < 60 ? Math.max(1, m) + 'm' : Math.floor(m / 60) + 'h'}</small>`}</button>`; }).join('')}</aside>`;
+    return `<aside class="gh-chat"><h4>Contacts</h4>${on.map((id) => { const o = h < till[id] || (h >= 1670 && id !== 'diane') || later(); const m = h - till[id]; const th = Object.keys(W.threads).find((k) => W.threads[k].with === id && owns(k) && E.threadMsgs(k).length); return `<button data-act="${th ? 'go' : 'prof'}" data-arg="${th ? 'inbox/' + th : id}">${av(id, 26, false)}<span>${esc(nm(id))}</span>${o ? '<i></i>' : `<small>${m < 60 ? Math.max(1, m) + 'm' : Math.floor(m / 60) + 'h'}</small>`}</button>`; }).join('')}</aside>`;
   }
 
   /* ---------- reactions ---------- */
@@ -225,7 +232,7 @@
     const g = p.grow, m = Math.max(0, st().clock - 1428), k = g ? 1 - Math.exp(-m / 120) : 0;
     return { likes: Math.round((p.likes || 0) + (g ? g[0] * k : 0)), ncm: Math.round((p.ncm || 0) + (g ? g[1] * k : 0)) };
   };
-  const seesPost = (p) => E.postVis(p) && !(p.until && E.parse(p.until) <= E.now());
+  const seesPost = (p) => !(st().zap || {})[p.id] && E.postVis(p) && !(p.until && E.parse(p.until) <= E.now());
   function postCard(p, detail = false) {
     const id = p.id, by = p.by;
     let m = '';
@@ -237,7 +244,7 @@
     const ncm = Math.max(alive(p).ncm, cms.length);
     const liked = ui.liked[id];
     const via = p.via ? ` <span class="via">${ic('fwd')}</span> <b>${esc(p.via)}</b>` : p.grp ? ` <span class="via">${ic('fwd')}</span> <b data-act="go" data-arg="g/${p.grp}">${esc(W.groups[p.grp].n)}</b>` : '';
-    const head = `<header class="pc-h">${av(by, 40)}<div class="pc-who"><div class="pc-n"><b data-act="prof" data-arg="${by}">${esc(nm(by))}</b>${vf(by)}${via}${p.imgs ? ` added ${p.imgs.length} new photos` : ''}${p.loc ? ` <span>is at</span> <b class="n">${esc(p.loc)}</b>` : ''}${p.loc || p.imgs ? '.' : ''}</div><div class="pc-sub"><span class="lnk" data-act="post" data-arg="${id}" title="${E.fmtFull(E.parse(p.t))}">${when(p.t)}</span> · ${ic(P(by).priv ? 'lock' : p.grp ? 'users' : 'globe')}${p.pin ? ' · Pinned' : ''}</div></div><button class="pc-x" data-act="nah" aria-label="More">${ic('more')}</button></header>`;
+    const head = `<header class="pc-h">${av(by, 40)}<div class="pc-who"><div class="pc-n"><b data-act="prof" data-arg="${by}">${esc(nm(by))}</b>${vf(by)}${via}${p.imgs ? ` added ${p.imgs.length} new photos` : ''}${p.loc ? ` <span>is at</span> <b class="n">${esc(p.loc)}</b>` : ''}${p.loc || p.imgs ? '.' : ''}</div><div class="pc-sub"><span class="lnk" data-act="post" data-arg="${id}" title="${E.fmtFull(E.parse(p.t))}">${when(p.t)}</span>${p.near ? ` · near ${esc(p.near)}, Wren Hollow` : ''} · ${ic(P(by).priv ? 'lock' : p.grp ? 'users' : 'globe')}${p.pin ? ' · Pinned' : ''}</div></div><button class="pc-x" data-act="nah" aria-label="More">${ic('more')}</button></header>`;
     const seenBy = !detail && !p.grp && (W.pages.includes(by) || by === 'terri') && art.hash(id) % 5 < 3 ? [...new Set((p.cm || []).filter((c) => P(c[0]) && c[0] !== by && !c[3]).map((c) => c[0]))].slice(0, 2) : [];
     const story = seenBy.length ? `<div class="pc-s">${seenBy.map((x) => `<b data-act="prof" data-arg="${x}">${esc(nm(x))}</b>`).join(' and ')} commented on this.</div>` : '';
     if (p.link && !m) m = `<div class="lc" data-act="nah"><div class="lc-i">${art.scene(p.link.img)}</div><div class="lc-b"><b>${esc(p.link.t)}</b><span>${esc(p.link.x)}</span><small>${esc(p.link.d)}</small></div></div>`;
@@ -251,7 +258,10 @@
     const more = !detail && ncm > show.length ? `<button class="pc-more" data-act="post" data-arg="${id}">View ${ncm - show.length > 1 ? num(ncm - show.length) + ' more comments' : '1 more comment'}</button>` : '';
     const extra = detail && p.ncm && p.ncm > cms.length ? `<div class="pc-note">Most relevant is selected, so some comments may have been filtered out.</div>` : '';
     const busy = detail && p.id === 'j_new' && st().clock < 1700 ? '<div class="cm-ty"><span class="dots"><i></i><i></i><i></i></span>Someone is typing a comment…</div>' : '';
-    const write = `${busy}<div class="cm-w">${av(st().acct, 32, false)}<button data-act="nocm">Write a comment…</button></div>`;
+    const tc = ui.typeCm && ui.typeCm.id === id ? ui.typeCm : null;
+    const write = tc ? `<div class="cm-w on">${av('sam', 32, false)}<button class="cm-in" data-act="typecm">${esc(tc.full.slice(0, tc.n))}<i class="cr1"></i></button>${tc.n >= tc.full.length ? '<button class="btn pri" data-act="postcm">Post</button>' : ''}</div>`
+      : p.noCm ? `<div class="cm-w">${av(st().acct, 32, false)}<button class="off" data-act="nocm2">You can’t comment on this post.</button></div>`
+      : `${busy}<div class="cm-w">${av(st().acct, 32, false)}<button data-act="nocm">Write a comment…</button></div>`;
     const au = p.aud ? `<div class="pc-au">${p.audT ? `<b>${esc(p.audT)}</b>` : ''}${player(p.aud)}</div>` : '';
     return `<article class="pc bx${detail ? ' detail' : ''}" data-seen="post:${id}">${story}${head}${text}${m}${au}${counts}${acts}<div class="pc-cms">${extra}${show.map((c) => cmt(c)).join('')}${more}${write}</div></article>`;
   }
@@ -259,7 +269,7 @@
     const [by, text, t, flag] = c;
     if (flag === 'gone') return `<div class="cm x">${av(by, 32)}<div class="cm-b"><b>${esc(nm(by))}</b> <i>This comment was deleted.</i></div></div>`;
     if (flag === 'hidden') return `<div class="cm x"><span class="av ph" style="--s:32px"></span><div class="cm-b"><i>This comment was hidden by an admin.</i></div></div>`;
-    return `<div class="cm">${av(by, 32)}<div class="cm-b"><b class="lnk" ${P(by) ? `data-act="prof" data-arg="${by}"` : 'data-act="nah"'}>${esc(nm(by))}</b> ${rich(text)}<div class="cm-f"><a data-act="nah">Like</a> · <a data-act="nah">Reply</a>${(art.hash(text + by) % 9) < 4 ? ` · <span class="cm-l">${rx('like')}${(art.hash(by + text) % 19) + 1}</span>` : ''}${t ? ` · ${when(t)}` : ''}</div></div></div>`;
+    return `<div class="cm">${av(by, 32)}<div class="cm-b"><b class="lnk" ${P(by) ? `data-act="prof" data-arg="${by}"` : 'data-act="nah"'}>${esc(nm(by))}</b> ${rich(text)}<div class="cm-f"><a data-act="nah">Like</a> · <a data-act="nah">Reply</a>${(art.hash(text + by) % 9) < 4 ? ` · <span class="cm-lk">${rx('like')}${(art.hash(by + text) % 19) + 1}</span>` : ''}${t ? ` · ${when(t)}` : ''}</div></div></div>`;
   }
   function adPost(i) {
     const [im, t, u, x] = ADS[i % ADS.length];
@@ -299,8 +309,8 @@
       return `${box}<div class="bx srch-sug"><h3>Recent searches</h3>${['#BringJuniHome', 'Lantern Night', 'Lakeshore Pines', 'Cutter’s Point'].map((t) => `<button data-act="srch" data-arg="${esc(t)}">${ic('clock')}${esc(t)}</button>`).join('')}</div>`;
     }
     const people = Object.keys(W.people).filter((id) => E.personVis(id) && [P(id).h, P(id).n, P(id).bio || ''].some((s) => s.toLowerCase().includes(q)));
-    const posts = W.posts.filter((p) => !p.grp && seesPost(p) && canSee(p.by) && (p.text || '').toLowerCase().includes(q)).sort(desc).slice(0, 25);
-    const groups = Object.keys(W.groups).filter((k) => (W.groups[k].n + ' ' + W.groups[k].about).toLowerCase().includes(q));
+    const posts = ui.only ? [] : W.posts.filter((p) => !p.grp && seesPost(p) && canSee(p.by) && (p.text || '').toLowerCase().includes(q)).sort(desc).slice(0, 25);
+    const groups = ui.only ? [] : Object.keys(W.groups).filter((k) => (W.groups[k].n + ' ' + W.groups[k].about).toLowerCase().includes(q));
     let out = box;
     if (!people.length && !posts.length && !groups.length) return out + empty(`No results for “${esc(ui.q.trim())}”`, 'Try a name, a place, or a word someone might have used.', 'search');
     if (people.length || groups.length) {
@@ -345,12 +355,12 @@
     return `<div class="gh-hd"><h1>Events</h1></div>${W.events.filter((e) => !e.past).map(card).join('')}<div class="sr-h">Past events</div>${W.events.filter((e) => e.past).map(card).join('')}`;
   }
   function market(id) {
-    const m = W.market.find((x) => x.id === id);
+    const m = W.market.find((x) => x.id === id && !(x.del && E.has(x.del)));
     if (m) {
-      E.view('mk:' + id, () => { E.clue(m.clues || []); if (m.sec) E.secret(m.sec); if (m.think) UI().think(m.think); });
+      E.view('mk:' + id, () => { E.clue(m.clues || []); if (m.sec) E.secret(m.sec); if (m.ev) E.addEv(m.ev); if (m.think) UI().think(m.think); });
       return `${back('Marketplace')}<div class="bx mk1"><div class="mk1-i" data-act="photo" data-arg="${m.img}">${media(m.img)}</div><div class="mk1-b"><h1>${esc(m.t)}</h1><strong>${m.sold ? 'SOLD · ' : ''}${m.p}</strong><small>${esc(m.at)}</small><p>${esc(m.d)}</p><div class="mk1-s">${m.by ? av(m.by, 36) : `<span class="av" style="--s:36px">${art.avatar({}, 36)}</span>`}<span><small>Seller</small><b ${m.by ? `class="lnk" data-act="prof" data-arg="${m.by}"` : ''}>${esc(m.by ? nm(m.by) : m.seller)}</b></span></div><button class="btn wide" data-act="nah" ${m.sold ? 'disabled' : ''}>${m.sold ? 'No longer available' : 'Is this still available?'}</button></div></div>`;
     }
-    return `<div class="gh-hd"><h1>Marketplace</h1><span>Within 20 miles of Wren Hollow, NH</span></div><div class="mk">${W.market.map((x) => `<button class="bx" data-act="go" data-arg="market/${x.id}"><span class="mk-i">${media(x.img)}${x.sold ? '<i>SOLD</i>' : ''}</span><b>${x.p}</b><span>${esc(x.t)}</span><small>${x.at.includes('Halcott') ? 'Halcott, NH' : x.seller === 'Marlow Auto Body' ? 'Marlow, NH' : 'Wren Hollow, NH'}</small></button>`).join('')}</div>`;
+    return `<div class="gh-hd"><h1>Marketplace</h1><span>Within 20 miles of Wren Hollow, NH</span></div><div class="mk">${W.market.filter((x) => !(x.del && E.has(x.del))).map((x) => `<button class="bx" data-act="go" data-arg="market/${x.id}"><span class="mk-i">${media(x.img)}${x.sold ? '<i>SOLD</i>' : ''}</span><b>${x.p}</b><span>${esc(x.t)}</span><small>${x.at.includes('Halcott') ? 'Halcott, NH' : x.seller === 'Marlow Auto Body' ? 'Marlow, NH' : 'Wren Hollow, NH'}</small></button>`).join('')}</div>`;
   }
   function groupList() {
     return `<div class="gh-hd"><h1>Groups</h1></div><div class="bx sr"><h3>Your groups</h3>${Object.keys(W.groups).map((k) => `<button class="pr" data-act="go" data-arg="g/${k}"><span class="av" style="--s:44px">${art.avatar({ img: k === 'bjh' ? 'group' : 'town' }, 44)}</span><span><b>${esc(W.groups[k].n)}</b><small>${num(W.groups[k].members)} members</small></span></button>`).join('')}</div>`;
@@ -362,7 +372,7 @@
     const L = W.saved[st().acct];
     if (!L) return `<div class="gh-hd"><h1>Saved</h1></div><div class="bx">${empty('You haven’t saved anything', 'Save posts, links and photos to find them here later.', 'save')}</div>`;
     E.view('pg:saved', () => { E.clue('tomas', 'lucia'); UI().think('She was collecting these. All in one week.'); });
-    return `<div class="gh-hd"><h1>Saved</h1><span>Only you can see what you’ve saved</span></div><div class="bx svs">${L.map(([id, n]) => mini(POST[id], n)).join('')}</div>`;
+    return `<div class="gh-hd"><h1>Saved</h1><span>Only you can see what you’ve saved</span></div><div class="bx svs">${L.map(([id, n]) => (seesPost(POST[id]) ? mini(POST[id], n) : `<div class="sv x"><span class="sv-i">${ic('lock')}</span><div><b>This content isn’t available right now</b><small>${n}</small></div></div>`)).join('')}</div>`;
   }
   function memories() {
     const a = st().acct;
@@ -389,7 +399,7 @@
       items.push({ t: E.parse('2017-03-14 18:00'), by: 'diane', x: 'mentioned you in a post.', r: 'post/d_mar' });
       items.push({ t: E.parse('2016-08-15 09:20'), by: 'juni', x: 'replied to your post: “they deserve it”', r: 'post/s_boxes' });
     }
-    W.live.forEach((l) => items.push({ t: E.parse(l.at), by: l.by, x: l.x, r: l.r }));
+    W.live.forEach((l) => { if (l.by && st().seen['live:' + (l.k || l.r)]) items.push({ t: E.parse(l.at), by: l.by, x: l.x, r: l.r }); });
     items = items.filter((i) => i.t <= E.now()).sort((x, y) => y.t - x.t);
     return `<div class="bx nt"><h3>Notifications${a === 'juni' ? '<em>2,318 unread</em>' : ''}</h3>${items.map((i) => `<button class="nt-i" data-act="go" data-arg="${i.r}">${av(i.by, 38, false)}<span><b>${esc(nm(i.by))}</b> ${esc(i.x)}</span><time>${E.rel(i.t)}</time></button>`).join('')}</div>`;
   }
@@ -497,7 +507,7 @@
     const T = W.threads[th], who = T.with;
     E.view('th:' + th, () => { E.clue(T.clues || []); if (T.sec) E.secret(T.sec); if (T.think) UI().think(T.think); });
     if (st().unread[th]) E.viewAlways(() => E.markRead(th));
-    const ms = E.threadMsgs(th);
+    const ms = E.threadMsgs(th), hid = th === 's_mom' && E.has('mask'), face = (n, l) => (hid ? `<span class="av ph" style="--s:${n}px"></span>` : av(who, n, l));
     let out = '', lastDay = '', lastT = 0;
     ms.forEach((m, i) => {
       const day = E.fmtDate(m.t);
@@ -512,21 +522,23 @@
       else if (m.voice) { const kv = th + ':' + i, sh = ui.tr[kv]; b = `<div class="bub vb">${player(m.voice)}<button class="vb-t" data-act="tr" data-arg="${kv}">${sh ? 'Hide transcript' : 'View transcript'}</button>${sh ? `<p>${esc(m.x)}</p>` : ''}</div>`; }
       else if (m.img) b = `<div class="bub-img" data-act="photo" data-arg="${m.img}">${media(m.img)}</div>`;
       else if (m.ev) { const v = W.ev[m.ev]; b = `<div class="bub evb">${v.img ? `<span class="evb-i">${media(v.img)}</span>` : `<span class="evb-i none">${ic('attach')}</span>`}<span><small>Evidence</small>${esc(v.t)}</span></div>`; }
-      else b = `<div class="bub">${rich(m.x)}</div>`;
-      out += `<div class="msg ${me ? 'me' : 'them'} ${tail ? 'tail' : ''}">${me ? '' : tail ? av(who, 28, false) : '<span class="av-sp"></span>'}<div class="mcol">${b}${tail ? `<span class="msg-t">${E.fmtClock(m.t)}${me && i === ms.length - 1 && E.activeDlg(th) ? ' · Seen' : ''}</span>` : ''}</div></div>`;
+      else b = `<div class="bub">${rich(m.x)}${me || !m.x || !E.has('reset_done') ? '' : `<button class="b-pr" data-act="slip" data-arg="${th}|${i}" title="Print this for the wall" aria-label="Print this message for the wall">${ic('print')}</button>`}</div>`;
+      out += `<div class="msg ${me ? 'me' : 'them'} ${tail ? 'tail' : ''}">${me ? '' : tail ? face(28, false) : '<span class="av-sp"></span>'}<div class="mcol">${b}${tail ? `<span class="msg-t">${E.fmtClock(m.t)}${me && i === ms.length - 1 && E.activeDlg(th) ? ' · Seen' : ''}</span>` : ''}</div></div>`;
     });
-    if (E.typing[th]) out += `<div class="msg them tail">${av(who, 28, false)}<div class="mcol"><div class="bub typing"><i></i><i></i><i></i></div></div></div>`;
+    if (E.typing[th]) out += `<div class="msg them tail">${face(28, false)}<div class="mcol"><div class="bub typing"><i></i><i></i><i></i></div></div></div>`;
     if (!ms.length && !E.typing[th]) out += `<div class="empty sm">No messages yet.</div>`;
     const w = E.dlgWaiting(th), act = E.activeDlg(th), dr = ui.draft && ui.draft.th === th ? ui.draft : null;
+    const q = ui.ask && ui.ask[th], seenAt = (ui.seenAt || {})[th];
     let comp;
-    if (w) {
-      const os = (w.node.o || []).map((o, i) => `<button class="opt" data-act="say" data-arg="${th}|${i}">${esc(o[0])}</button>`).join('');
+    if (q) comp = `<div class="comp opts">${q.o.map((x, i) => `<button class="opt" data-act="ans" data-arg="${th}|${i}">${esc(x)}</button>`).join('')}<div class="comp-f">Type a message to ${esc(nm(who).split(' ')[0])}…</div></div>`;
+    else if (w) {
+      const os = E.options(w).map((o) => `<button class="opt" data-act="say" data-arg="${th}|${o[3]}">${esc(o[0])}</button>`).join('');
       const pv = w.node.p ? `<button class="opt ev" data-act="evpick" data-arg="${th}">${ic('attach')}Show evidence…</button>` : '';
       comp = `<div class="comp opts${dr ? ' busy' : ''}">${os}${pv}<div class="comp-f${dr ? ' on' : ''}">${dr ? esc(dr.s) + '<i class="cr1"></i>' : `Type a message to ${esc(nm(who).split(' ')[0])}…`}</div></div>`;
     } else if (act) comp = `<div class="comp off"><span class="dots"><i></i><i></i><i></i></span><span>${esc(nm(who).split(' ')[0])} is writing…</span></div>`;
     else comp = `<div class="comp"><button class="comp-f" data-act="notmine" data-arg="${T.live || T.acct === 'sam' ? 1 : 0}">${dr ? esc(dr.s) + '<i class="cr1"></i>' : 'Type a message…'}</button></div>`;
-    const p = P(who);
-    return `<div class="cv"><div class="cv-h"><button class="nb only-n" data-act="go" data-arg="inbox" aria-label="Back">${ic('back')}</button>${av(who, 38)}<div class="cv-w"><b class="lnk" data-act="prof" data-arg="${who}">${esc(nm(who))}${vf(who)}</b><span>@${esc(hd(who))}${T.acct === 'moth' ? ' · via mothhours' : ''}</span></div></div><div class="cv-b sc" data-sc="chat" data-bottom>${out}</div>${comp}</div>`;
+    const p = P(who), tip = E.has('reset_done') && !(st().prints || []).length && !E.has('pr_k_bike') && ms.some((m) => m.f !== 'me' && !m.unsent) && st().acct === 'juni' ? `<div class="cv-tip">${ic('print')}Point at a message to print it for the wall.</div>` : '';
+    return `<div class="cv"><div class="cv-h"><button class="nb only-n" data-act="go" data-arg="inbox" aria-label="Back">${ic('back')}</button>${face(38)}<div class="cv-w"><b class="lnk" data-act="prof" data-arg="${who}">${esc(nm(who))}${vf(who)}</b><span>@${esc(hd(who))}${T.acct === 'moth' ? ' · via mothhours' : ''}${seenAt ? ' · ' + seenAt : ''}</span></div></div><div class="cv-b sc" data-sc="chat" data-bottom>${out}</div>${tip}${comp}</div>`;
   }
 
   /* ---------- settings ---------- */
@@ -576,7 +588,7 @@
   }
   function mailApp(id) {
     const ids = E.mailList();
-    const cmpo = id === 'compose' && st().solved.d_final;
+    const cmpo = id === 'compose' && E.has('juni_done');
     if (id && !ids.includes(id)) id = '';
     const unread = E.mailUnread();
     const nav = [['Inbox', 'mail', unread + 7, 1], ['Starred', 'star', 0], ['Snoozed', 'clock', 0], ['Sent', 'send', 0], ['Drafts', 'file', 3], ['Spam', 'spam', 41], ['Trash', 'trash', 0]].map(([n, i, c, on]) => `<button class="${on ? 'on' : ''}" data-act="${on ? 'mail' : 'nah'}" data-arg="">${ic(i)}<span>${n}</span>${c ? `<b>${c}</b>` : ''}</button>`).join('');
@@ -597,11 +609,11 @@
     const body = m.kind === 'vm' ? vmPlayer() : m.kind === 'rec' ? recPage(m) : `<div class="mr-b ${isGh ? 'ghm' : ''}">${isGh ? '<div class="ghm-l">glasshouse</div>' : ''}<p>${esc(m.body || '').replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>')}</p>${m.btn ? `<button class="btn pri" data-act="mailbtn" data-arg="${id}">${esc(m.btn.label)}</button>` : ''}${isGh ? '<div class="ghm-f">This message was sent to s.hale@halcottmail.com. Glasshouse, Inc., Attention: Community Support, Halcott NH</div>' : ''}</div>`;
     return `<div class="mr">${head}${body}${m.kind ? '' : `<div class="mr-r"><button data-act="nah">${ic('back')}Reply</button><button data-act="nah">${ic('fwd')}Forward</button></div>`}</div>`;
   }
-  const VMTX = ['Sam? Sammy, pick up. Please pick up.', 'I’m at Cutter’s. There’s a man here. The foreman from the Voss site, Dorsey.', 'He says he just wants to talk. He’s got a flashlight. He’s coming down the dock.', 'If something happens, the moths have a key. It’s his name, Sammy. It’s his—'];
+  const VMTX = ['Sam? Sammy, pick up. Please pick up.', 'I’m at Cutter’s. There’s a man here.', 'He says he just wants to talk. He’s got a flashlight. He’s coming down the dock.', 'If something happens, the moths have a key. It’s his name, Sammy. It’s his—'];
   const VMLN = (() => {
     const w = ((AUD.v_vm || {}).w || []).filter((x) => !/^[\[(]/.test(x[1])); let i = 0;
     const L = VMTX.map((t) => { const at = w[i] ? w[i][0] : i * 0.36; i += t.split(' ').length; return [Math.max(0, at - 0.15), t]; }), c = (AUD.v_vm || { cut: 26 }).cut;
-    return [...L, [c, '[phone hits the dock] [splash]'], [c + 5, '[wind]'], [c + 9, '[unclear]']];
+    return [...L, [c, '[phone hits the dock] [splash]'], [(AUD.v_vm || {}).rs || c + 5, '[unclear]'], [(AUD.v_vm || {}).hs || c + 11, '[unclear]']];
   })();
   function vmPlayer() {
     const heard = E.has('vm_heard'), c = snd.clipState(), on = c && c.n === 'v_vm';
@@ -610,10 +622,10 @@
   function vmAt(t) {
     const cut = (AUD.v_vm || { cut: 26 }).cut, hs = (AUD.v_vm || { hs: 34 }).hs;
     document.querySelectorAll('.vm-tr p').forEach((p) => p.classList.toggle('on', +p.dataset.at <= t));
-    if (t > cut + 5) { E.clue('t1148', 'cutters', 'hank', 'moths'); E.addEv('ev_voicemail'); }
-    if (t > hs + 3.5 && !E.has('vm_heard')) { E.set('vm_heard'); UI().think('It kept recording.'); UI().think('There’s somebody talking. Under the wind.'); }
+    if (t > cut + 5) { E.clue('t1148', 'cutters', 'moths'); E.addEv('ev_voicemail'); }
+    if (t > hs + 3.5 && !E.has('vm_heard')) { E.set('vm_heard'); UI().think('It kept recording.'); }
   }
-  const recPage = (m) => `<div class="vm">${player(m.clip, 'lg')}<div class="vm-meta">No Caller ID · saved automatically by Phone Link</div><div class="vm-tr"><div class="vm-tl">Transcript <small>(automatic, may contain errors)</small></div>${m.lines.map((x) => `<p class="on"><span>${esc(x)}</span></p>`).join('')}</div></div>`;
+  const recPage = (m) => `<div class="vm">${player(m.clip, 'lg')}<div class="vm-meta">No Caller ID · ${E.has('let_in') ? 'Phone Link Player installed' : 'Needs Phone Link Player. It will install when you press play.'}</div><div class="vm-tr"><div class="vm-tl">Transcript <small>(automatic, may contain errors)</small></div>${m.lines.map((x) => `<p class="on"><span>${esc(x)}</span></p>`).join('')}</div></div>`;
 
   /* =====================================================================
      DRIFTBACK
@@ -661,7 +673,7 @@
       const old = [{ when: 'Oct 13, 2016', text: 'fixed the old girl’s engine just in time for lantern night.', img: 'halfmoon' }, { when: 'Jul 4, 2016', text: 'best seats in town', img: 'fireworks' }];
       if (c === 0) {
         E.view('dr:eli0', () => { E.photo('eli_dock'); E.set('eli_photo_seen'); E.addEv('ev_eli_photo'); E.clue('t1158', 'cutters', 'eli'); });
-        return arcGh('eli', { posts: [{ when: 'Oct 14, 2016 · 11:58 PM', text: 'someone on the cutter’s point dock with a flashlight. can’t see who. going closer', img: 'eli_dock' }, ...old] });
+        return arcGh('eli', { posts: [{ when: 'Oct 14, 2016 · 11:46 PM', text: 'someone on the cutter’s point dock with a flashlight. can’t see who. going closer', img: 'eli_dock' }, ...old] });
       }
       return arcGh('eli', { posts: old });
     },
@@ -681,11 +693,26 @@
     voss: () => {
       E.view('dr:voss', () => E.clue('truck17', 'wh4417', 'hank', 'richard'));
       const rows = [['12', '2009 dump truck', 'WH 3310', 'Lakeshore Pines site'], ['14', '2011 excavator', '—', 'Lakeshore Pines site'], ['17', '2010 pickup, white', 'WH 4417', 'H. Dorsey, site foreman'], ['18', '2010 pickup, white', 'WH 4418', 'Site crew'], ['21', '2013 pickup, black', 'WH 5120', 'R. Voss']];
-      return `<div class="arc vs"><header><b>VOSS DEVELOPMENT</b><span>Building Wren Hollow since 1979</span></header><h1>Our fleet</h1><p>Every Voss vehicle is maintained to the same standard as the buildings we put up. If you see one of ours driven badly, call the office.</p><table><tr><th>Unit</th><th>Vehicle</th><th>Plate</th><th>Assigned to</th></tr>${rows.map((r) => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td><code>${r[2]}</code></td><td>${r[3]}</td></tr>`).join('')}</table><h1>Recent projects</h1><div class="vs-p"><div>${art.scene('ribbon')}<b>Lakeshore Pines, Phase One</b>62 units. Underway.</div><div>${art.scene('j_field')}<b>Duquette Field lighting</b>Donated by Voss Development, 2012.</div><div>${art.scene('emptyRoad')}<b>Quarry Rd resurfacing</b>For the Town of Wren Hollow, 2014.</div></div><footer>Voss Development LLC · Richard Voss, President · 220 Main St, Wren Hollow · (603) 555-0110</footer></div>`;
+      return `<div class="arc vs"><header><b>VOSS DEVELOPMENT</b><span>Building Wren Hollow since 1979</span></header><h1>Our fleet</h1><p>Every Voss vehicle is maintained to the same standard as the buildings we put up. If you see one of ours driven badly, call the office.</p><table><tr><th>Unit</th><th>Vehicle</th><th>Plate</th><th>Assigned to</th></tr>${rows.map((r) => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td><code>${r[2]}</code></td><td>${r[3]}</td></tr>`).join('')}</table><h1>Recent projects</h1><div class="vs-p"><div>${art.scene('ribbon')}<b>Lakeshore Pines, Phase One</b>62 units. Underway.</div><div>${art.scene('j_field')}<b>Duquette Field lighting</b>Donated by Voss Development, 2011.</div><div>${art.scene('emptyRoad')}<b>Quarry Rd resurfacing</b>For the Town of Wren Hollow, 2014.</div></div><footer>Voss Development LLC · Richard Voss, President · 220 Main St, Wren Hollow · (603) 555-0110<br>Proud founder of the Wren Hollow Fund (wrenhollowfund.org)</footer></div>`;
     },
     ledger: () => {
       E.view('dr:ledger', () => E.clue('quinn'));
       return `<div class="arc ld"><header><b>The Halcott Ledger</b><nav><span>News</span><span>Investigations</span><span>Region</span><span class="on">Staff</span></nav></header><div class="ld-b"><div class="ld-av">${art.avatar(P('quinn').av, 96)}</div><div><h1>Mara Quinn</h1><p class="ld-r">Investigations reporter</p><p>Mara has covered courts, police and public money in the Halcott region for eleven years. Her 2014 series on county evidence rooms won the New England Press Award.</p><p class="ld-c"><b>Tips</b> mquinn@halcottledger.com. Documents can be sent securely; ask and she’ll tell you how.</p><h2>Recent stories</h2><ul><li><b>County evidence room can’t account for 41 items, audit finds</b><small>Nov 9, 2014</small></li><li><b>One family, eleven town contracts: how Wren Hollow gets built</b><small>Mar 3, 2015</small></li><li><b>Who polices the sheriff? In four counties, nobody</b><small>Jan 22, 2016</small></li><li><b>Wren Hollow teen still missing after festival; search scaled back</b><small>Oct 19, 2016</small></li></ul></div></div></div>`;
+    },
+    marlow: () => {
+      E.view('dr:marlow', () => 0);
+      const rows = [['Nov 7, 2004', 'Voss Dev., unit 9', 'grille, hood'], ['Nov 21, 2004', 'K. Pratt Sr., Buick', 'bumper, one headlight, his pride'], ['Jun 16, 2008', 'Voss Dev., unit 12', 'grille, windshield'], ['Oct 30, 2009', 'R. Ouellette, Subaru', 'fender. Deer was fine'], ['Mar 7, 2011', 'Voss Dev., unit 14', 'bumper, undercarriage'], ['Nov 12, 2012', 'M. Pelletier, Oldsmobile', 'everything. RIP to the Oldsmobile'], ['Sep 23, 2013', 'Voss Dev., unit 21', 'hood, grille'], ['Aug 3, 2015', 'Voss Dev., unit 17', 'grille, hood, headlight, windshield'], ['Oct 19, 2016', 'Coach Duquette, minivan', 'mirror']];
+      return `<div class="arc mar dw"><header><b>Marlow Auto Body</b><span>Route 9, Marlow · You hit it, we fix it</span></header><h1>🦌 THE DEER WALL 🦌</h1><p>Every deer that ever paid our rent. Bring us your bumper and get your name on the wall!</p><table><tr><th>Date</th><th>Who</th><th>Damage</th></tr>${rows.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table><p>Folks, deer run in the FALL. Slow down in October and November. (The Voss boys manage to hit theirs all year round. Somebody get those guys some glasses!)</p><footer>Cash or check. We don’t ask, you don’t tell, your insurance never knows.<br><br>You are visitor number <code class="ctr">001937</code></footer></div>`;
+    },
+    page9: () => {
+      E.view('dr:page9', () => E.clue('tomas'));
+      const rows = [['Nov 10, 2004', 'Denise Fournier, 26, a bookkeeper at Voss Development, has resigned and left the area, according to her employer.'], ['Nov 10, 2004', 'The library will close at noon on Wednesday for the installation of a carpet.'], ['Jun 18, 2008', 'Martin Kessler, 41, a surveyor on contract with Voss Development, has resigned and left the area, according to his employer.'], ['Jun 18, 2008', 'Found: one ferret, tan. Answers to nothing. Call the town office.'], ['Mar 9, 2011', 'Wade Tillman, 33, a driver for Voss Development, has resigned and left the area, according to his employer.'], ['Sep 25, 2013', 'Corinne Bell, 29, a clerk to the planning board, has resigned and left the area, according to the town.'], ['Sep 25, 2013', 'The bean supper raised $411 for the furnace.'], ['Aug 26, 2015', 'Tomas Reyes, 23, a night laborer at Lakeshore Pines, has resigned and left the area, according to his employer. His family has asked for information.']];
+      return `<div class="arc ld gz9"><header><b>Wren Hollow Gazette</b><nav><span>Front page</span><span>Sports</span><span>Obituaries</span><span class="on">Page 9</span></nav></header><div class="g9-b"><h1>Briefs</h1><p class="g9-s">Selected from page 9, 2004 to 2017</p>${rows.map(([d, x]) => `<p><b>${d}</b>${x}</p>`).join('')}</div></div>`;
+    },
+    fund: () => {
+      E.view('dr:fund', () => E.addEv('ev_fund'));
+      const rows = [['Nov 8, 2004', 'G. Marsh, Hollow Bakehouse', 'New ovens', '$18,000'], ['Jun 17, 2008', 'D. Cusack, Cusack Towing', 'Second truck', '$31,500'], ['Mar 8, 2011', 'W. Duquette', 'Field lighting', '$22,000'], ['Sep 24, 2013', 'M. Pelletier', 'New roof', '$9,400'], ['Aug 4, 2015', 'Marlow Auto Body', 'Community partner', '$4,000'], ['Aug 5, 2015', 'T. Brandt', 'Tuition', '$6,000'], ['Apr 28, 2016', 'A. Lowe', 'Arts award', '$4,000'], ['Oct 13, 2016', 'G. Marsh', 'Search supplies: 140 vests, 200 flyers', '$2,180'], ['Nov 1, 2016 to present', 'S. Hale, Halcott', 'Housing, monthly', '$450']];
+      return `<div class="arc wf"><header><b>The Wren Hollow Fund</b><span>Taking care of our own since 2004</span></header><h1>Annual report</h1><p>Every small town has hard days. When one of our neighbors has one, the Fund is there, quietly, with a little something to help. We never ask for anything back. Every dollar is given by our friends at Voss Development.</p><table><tr><th>Date</th><th>Neighbor</th><th>For</th><th>Amount</th></tr>${rows.map((r) => `<tr>${r.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('')}</table><p class="wf-t">Trustees: Richard Voss, Sheriff Roy Abbott, Gwen Marsh</p><footer>Wren Hollow takes care of its own.</footer></div>`;
     },
     juni: () => arcGh('juni', { posts: [{ when: 'Oct 12, 2016', text: 'day 3 of lantern folding at gwen’s. send help. and tape', img: 'paperTable' }, { when: 'Oct 3, 2016', text: 'some mornings the water feels like it’s watching', img: 'dockFog' }] }),
     tomas: () => { E.view('dr:tomas', () => E.clue('tomas')); return arcGh('tomas', { posts: [{ when: 'Aug 1, 2015', text: 'night shift then home to this one. chispa runs the house.', img: 'tomasDog' }, { when: 'Jul 20, 2015', text: 'first paycheck from the pines job. mama is getting a new stove whether she likes it or not' }] }); },
@@ -709,7 +736,7 @@
     const isDoc = id.startsWith('doc:');
     E.viewAlways(() => E.photo(id));
     E.view('img:' + id, () => collectImg(id));
-    if (ui.info) E.view('info:' + id, () => E.clue(I.infoClues || []));
+    if (ui.info) E.view('info:' + id, () => { E.clue(I.infoClues || []); if (I.infoEv) E.addEv(I.infoEv); if (I.hush === 'info') A.hush(); });
     const found = (I.hot || []).filter((h) => st().seen['hs:' + id + ':' + h.id]);
     const marks = found.map((h) => `<i class="hs" style="left:${h.x / 10}%;top:${h.y / 6.25}%"></i>`).join('');
     const content = isDoc ? `<div class="docwrap">${art.doc(id.slice(4))}</div>` : art.scene(I.s || id, 'pv-svg', true);
@@ -800,7 +827,7 @@
     st().seen[key(h)] = 1;
     E.clue(h.clues || []);
     if (h.ev) E.addEv(h.ev);
-    if (first) GH.sfx && GH.sfx.find();
+    if (first) { GH.sfx && GH.sfx.find(); if (h.hush) A.hush(); }
     pvMsg(h.label, 'found');
     E.changed();
   }
@@ -856,7 +883,7 @@
     const list = res == null ? '' : res.length ? `<div class="ms-r">${res.map((p) => `<button data-act="place" data-arg="${p.id}">${ic('pin')}<span><b>${esc(p.n)}</b><small>${esc(p.a)}</small></span></button>`).join('')}</div>` : `<div class="ms-r"><div class="ms-none">Nothing in Wren Hollow matches that.</div></div>`;
     const act = (i, t) => `<button data-act="nah">${ic(i)}<span>${t}</span></button>`;
     const card = pl && !(res && res.length) ? `<div class="mc sc"><button class="mc-x" data-act="place" data-arg="" aria-label="Close">${ic('close')}</button><div class="mc-i">${art.scene(pl.img)}</div><div class="mc-h"><b>${esc(pl.n)}</b>${pl.st ? `<span class="mc-s">${pl.st.toFixed(1)} ${starRow(pl.st)} ${pl.rn} reviews</span>` : ''}<span>${esc(pl.cat)}</span></div><div class="mc-a">${act('fwd', 'Directions')}${act('save', 'Save')}${act('pin', 'Nearby')}${act('share', 'Share')}</div><p>${esc(pl.d)}</p><div class="mc-r">${ic('pin')}<span>${esc(pl.a)}, Wren Hollow, NH</span></div><div class="mc-r">${ic('globe')}<span>${fmtLL(pl.ll)}</span></div>${pl.rv && pl.rv.length ? `<h4>Reviews</h4>${pl.rv.map(([n, k, t]) => `<div class="mc-v"><b>${esc(n)}</b>${starRow(k)}<p>${esc(t)}</p></div>`).join('')}` : ''}</div>` : '';
-    return `<div class="mp-app"><div class="mp-c"></div><div class="ms"><div class="ms-in">${ic('search')}<input placeholder="Search Wren Hollow, or paste coordinates" data-keep="mq" data-in="mq" data-enter="mqgo" value="${esc(ui.mq)}" autocomplete="off" spellcheck="false">${ui.mq ? `<button class="nb sm" data-act="mqx" aria-label="Clear">${ic('close')}</button>` : ''}</div>${list}</div>${card}<button class="ml-y${sky ? ' sky' : ''}" data-act="mlayer" aria-label="${sky ? 'Map' : 'Satellite'} view"><span>${sky ? 'Map' : 'Satellite'}</span></button><div class="mz"><button data-act="mzoom" data-arg="1.8" aria-label="Zoom in">${ic('plus')}</button><button data-act="mzoom" data-arg="0.55" aria-label="Zoom out">${ic('minus')}</button></div><div class="m-at">${sky ? 'Imagery USGS · ' : ''}Map data © OpenStreetMap contributors</div></div>`;
+    return `<div class="mp-app"><div class="mp-c"></div><div class="ms"><div class="ms-in">${ic('search')}<input placeholder="Search Wren Hollow, or paste coordinates" data-keep="mq" data-in="mq" data-enter="mqgo" value="${esc(ui.mq)}" autocomplete="off" spellcheck="false">${ui.mq ? `<button class="nb sm" data-act="mqx" aria-label="Clear">${ic('close')}</button>` : ''}</div>${list}</div>${card}<button class="ml-n${GH.MAP.near ? ' on' : ''}" data-act="mnear">${ic('users')}Neighbors nearby</button><button class="ml-y${sky ? ' sky' : ''}" data-act="mlayer" aria-label="${sky ? 'Map' : 'Satellite'} view"><span>${sky ? 'Map' : 'Satellite'}</span></button><div class="mz"><button data-act="mzoom" data-arg="1.8" aria-label="Zoom in">${ic('plus')}</button><button data-act="mzoom" data-arg="0.55" aria-label="Zoom out">${ic('minus')}</button></div><div class="m-at">${sky ? 'Imagery USGS · ' : ''}Map data © OpenStreetMap contributors</div></div>`;
   }
 
   /* =====================================================================
@@ -885,14 +912,13 @@
   const f2y = (f) => (1 - Math.log(f / 60) / Math.log(100)) * 100, y2f = (y) => 60 * Math.pow(100, 1 - y);
   const hz = (f) => (f >= 1000 ? (f / 1000).toFixed(1) + ' kHz' : Math.round(f / 10) * 10 + ' Hz');
   function wave() {
-    const done = E.has('vm_clean'), hw = VMD.hw || [];
-    const words = hw.map((w, i) => `<span class="${done || WV.got[i] ? 'on' : ''}">${done || WV.got[i] ? esc(w[1]) : '·'.repeat(Math.max(3, w[1].length))}</span>`).join(' ');
-    return `<div class="rx"><div class="rx-b"><button data-act="wvplay" class="rx-p" aria-label="Play or stop">${ic(WV.h ? 'pause' : 'play')}</button><span class="rx-t">${mmss(WV.t)} / ${mmss(VMD.d)}</span><button data-act="wvseek" data-arg="${VMD.cut + 4}">After the splash</button><button data-act="wvreset">Reset filter</button><span class="rx-n">Keep only what’s between the lines. Drag them.</span></div><div class="rx-s"><img src="img/spec.jpg" alt="Spectrogram of the voicemail" draggable="false"><i class="rx-d hi"></i><i class="rx-d lo"></i><i class="rx-l" data-l="f2"><b></b></i><i class="rx-l" data-l="f1"><b></b></i><i class="rx-h"></i><span class="rx-a" style="left:3%">her</span><span class="rx-a" style="left:${(VMD.cut / VMD.d) * 100 + 0.6}%">splash</span><span class="rx-a" style="left:${(VMD.hs / VMD.d) * 100}%">???</span></div><div class="rx-w"><small>${done ? 'Recovered' : 'Speech found in this section'}</small><p>${words}</p></div></div>`;
+    const row = (g) => { const done = E.has(g.f); return `<div class="rx-w"><small>${mmss(g.a)}</small><p>${g.w.map((w, i) => { const on = done || WV.got[g.k + i]; return `<span class="${on ? 'on' : ''}">${on ? esc(w[1]) : '·'.repeat(Math.max(3, w[1].length))}</span>`; }).join(' ')}</p></div>`; };
+    return `<div class="rx"><div class="rx-b"><button data-act="wvplay" class="rx-p" aria-label="Play or stop">${ic(WV.h ? 'pause' : 'play')}</button><span class="rx-t">${mmss(WV.t)} / ${mmss(VMD.d)}</span><button data-act="wvseek" data-arg="${VMD.cut + 4}">After the splash</button><button data-act="wvreset">Reset filter</button><span class="rx-n">Keep only what’s between the lines. Drag them.</span></div><div class="rx-s"><img src="img/spec.jpg" alt="Spectrogram of the voicemail" draggable="false"><i class="rx-d hi"></i><i class="rx-d lo"></i><i class="rx-l" data-l="f2"><b></b></i><i class="rx-l" data-l="f1"><b></b></i><i class="rx-h"></i><span class="rx-a" style="left:3%">her</span><span class="rx-a" style="left:${(VMD.cut / VMD.d) * 100 + 0.6}%">splash</span>${SEG.map((g) => `<span class="rx-a" style="left:${(g.a / VMD.d) * 100}%">???</span>`).join('')}</div>${SEG.map(row).join('')}</div>`;
   }
   function waveApply() {
     const r = document.querySelector('.rx-s'); if (!r) return;
     const y1 = f2y(WV.f1), y2 = f2y(WV.f2);
-    r.querySelector('[data-l="f1"]').style.top = y1 + '%'; r.querySelector('[data-l="f2"]').style.top = y2 + '%';
+    r.querySelector('[data-l="f1"]').style.top = y1 + '%'; r.querySelector('[data-l="f2"]').style.top = y2 + '%'; r.querySelector('[data-l="f1"]').classList.toggle('dn', y1 > 94); r.querySelector('[data-l="f2"]').classList.toggle('up', y2 < 6);
     r.querySelector('[data-l="f1"] b').textContent = hz(WV.f1); r.querySelector('[data-l="f2"] b').textContent = hz(WV.f2);
     r.querySelector('.rx-d.hi').style.height = y2 + '%'; r.querySelector('.rx-d.lo').style.height = 100 - y1 + '%';
     r.querySelector('.rx-h').style.left = (WV.t / VMD.d) * 100 + '%';
@@ -901,16 +927,19 @@
   }
   /* a narrower band gets turned up, the way you'd ride the gain by hand */
   const waveGain = () => 1 + 9 * clamp(1 - Math.log(WV.f2 / WV.f1) / Math.log(100), 0, 0.75);
-  const waveOK = () => WV.f1 >= 130 && WV.f1 <= 430 && WV.f2 >= 620 && WV.f2 <= 1900;
+  const SEG = [
+    { k: 'r', f: 'vm_radio', ev: 'ev_radio', w: VMD.rw || [], a: VMD.rs || 27, b: VMD.re || 32, ok: () => WV.f1 >= 720 && WV.f1 <= 1700 && WV.f2 >= 1850 && WV.f2 <= 5000 },
+    { k: 'h', f: 'vm_clean', ev: 'ev_hankcall', w: VMD.hw || [], a: VMD.hs, b: VMD.he, ok: () => WV.f1 >= 130 && WV.f1 <= 430 && WV.f2 >= 620 && WV.f2 <= 1900 },
+  ];
   function waveStop() { clearInterval(WV.tm); if (WV.h) { const h = WV.h; WV.h = null; h.stop(80); } WV.nd = null; snd.duck(1, 800); }
   A.waveTick = (t) => {
     const p = WV.t; WV.t = t;
-    (VMD.hw || []).forEach((w, i) => { if (!WV.got[i] && w[0] > p - 0.05 && w[0] <= t && waveOK()) { WV.got[i] = 1; E.changed(); } });
-    const n = Object.keys(WV.got).length, all = (VMD.hw || []).length;
-    if (!E.has('vm_clean') && all && n >= Math.ceil(all * 0.7) && t >= VMD.he - 0.6) {
-      E.addEv('ev_hankcall'); E.clue('hank', 'richard'); E.set('vm_clean');
-      snd.fx('hit', 0.7); UI().think('Richard. He called Richard.'); setTimeout(() => UI().think('He stood there and made a phone call.'), 200);
-    }
+    SEG.forEach((g) => {
+      if (E.has(g.f)) return;
+      g.w.forEach((w, i) => { if (!WV.got[g.k + i] && w[0] > p - 0.05 && w[0] <= t && g.ok()) { WV.got[g.k + i] = 1; E.changed(); } });
+      const n = Object.keys(WV.got).filter((x) => x[0] === g.k).length;
+      if (g.w.length && n >= Math.ceil(g.w.length * 0.7) && t >= g.b - 0.5) { E.addEv(g.ev); E.set(g.f); snd.fx('hit', 0.6); A.hush(); }
+    });
     waveApply();
   };
   function wavePlay() {
@@ -954,11 +983,15 @@
      ===================================================================== */
   const BODY = {
     photo: 'One of the attachments is my sister’s photo. Turn the brightness all the way up and look at the top left.',
-    tomas: 'Tomas’s last text is from 1:04 AM. The photo is from 1:12.',
-    money: 'There’s a work order for the truck. “Paid cash. Do not log.” Those are Richard Voss’s initials.',
-    threat: 'Somebody threatened her two weeks before Lantern Night.',
+    tomas: 'Tomas Reyes sent his last text at 1:04 AM. The photo is from 1:12.',
+    money: 'There’s a work order for the truck. It says not to log it.',
+    five: 'There are five trucks, and five deer, and five people who left town. Please look at the dates.',
+    threat: 'Somebody has been threatening my family for a year.',
+    poster: 'Please check when her missing poster was made.',
     voice: 'Please listen to the voicemail. All the way to the end. I didn’t, for a year.',
-    caleb: 'Caleb Voss says it himself.',
+    radio: 'Then listen again, higher up, and read what was on the scanner at 11:48 that night.',
+    caleb: 'Caleb Voss said it himself.',
+    list: 'This is a list of who got paid. My name is on it. I didn’t know.',
   };
   function compose() {
     const pick = st().pick, evs = Object.keys(W.ev).filter((k) => st().ev[k]), sel = evs.filter((k) => pick.ev[k]), keys = E.strength(sel);
@@ -970,8 +1003,8 @@
     const files = sel.map((k) => `<button class="cm-at" data-act="pickEv" data-arg="${k}">${evThumb(k)}<span>${esc(W.ev[k].t)}</span>${ic('close')}</button>`).join('');
     const rest = evs.filter((k) => !pick.ev[k]).map((k) => `<button class="cm-at" data-act="pickEv" data-arg="${k}">${evThumb(k)}<span>${esc(W.ev[k].t)}</span>${ic('plus')}</button>`).join('');
     return `<div class="cmx"><div class="cmx-h">New Message<span>${Math.max(0, Math.floor(left / 60))} h ${Math.max(0, left % 60)} min until they pour</span></div><div class="cmx-r"><label>To</label><div class="cmx-to">${chips || '<span class="gh">Who gets this?</span>'}</div></div>${sug ? `<div class="cmx-sg">${sug}</div>` : ''}<div class="cmx-r"><label>Subject</label><b>Tomas Reyes. Please read this before 7 AM.</b></div>
-      <div class="cmx-b"><p>My name is Sam Hale. Juni Hale is my sister.</p><p>On August 2, 2015, Caleb Voss hit Tomas Reyes with a Voss Development truck on Quarry Road. Hank Dorsey put him in the Ashby Quarry. Richard Voss paid to hide it. Sheriff Abbott closed the case. When my sister found out, Hank Dorsey came for her too.</p>${lines}<p>They start pouring concrete at 7:00 this morning. After that nobody is going to find him.</p><p>Sam Hale</p></div>
-      ${files ? `<div class="cmx-f">${files}</div>` : ''}<div class="cmx-n">${!sel.length ? 'I need to attach something. Nobody’s going to take my word for it.' : keys.size >= 5 ? 'That’s everything. That’s hard to explain away.' : keys.size >= 3 ? 'It’s a story so far. A lawyer’s going to call it a story.' : 'That’s not enough. They’ll shrug.'}</div>
+      <div class="cmx-b"><p>My name is Sam Hale. Juni Hale is my sister. This is about her, and about Tomas Reyes.</p>${lines}<p>They’re filling the Ashby Quarry with concrete at 7:00 this morning. It was supposed to be in two weeks. Please get there first.</p><p>Sam Hale</p></div>
+      ${files ? `<div class="cmx-f">${files}</div>` : ''}<div class="cmx-n">${!sel.length ? 'I need to attach something. Nobody’s going to take my word for it.' : keys.size >= 7 || (keys.size >= 5 && E.has('caleb_statement')) ? 'Nobody can explain all of that away.' : keys.size >= 5 ? 'It’s a lot. It’d be more if somebody had confessed.' : keys.size >= 3 ? 'It’s a story so far. A lawyer’s going to call it a story.' : 'That’s not enough. They’ll shrug.'}</div>
       ${rest ? `<details class="cmx-d" ${sel.length ? '' : 'open'}><summary>${ic('attach')}Attach files (${evs.length - sel.length})</summary><div class="cmx-f">${rest}</div></details>` : ''}
       <div class="cmx-go">${ui.sending ? `<div class="undo"><span>Sending…</span><button data-act="undo">Undo</button><button data-act="sendGo">Send now</button></div>` : `<button class="btn pri big" data-act="sendAsk" ${to.length && sel.length ? '' : 'disabled'}>Send</button><button class="btn" data-act="mail" data-arg="">Save draft</button>`}</div></div>`;
   }
@@ -995,7 +1028,7 @@
     A.hcCheck();
     if (app === 'photos' && st().routes.photos) { if (rebuilt) pvBind(); A.pvApply(); pvShowMsg(); }
     if (app === 'wave') { waveBind(); waveApply(); } else if (WV.h) waveStop();
-    snd.place(app === 'photos' && st().routes.photos ? st().routes.photos : null, 0.9);
+    snd.place(app === 'photos' && st().routes.photos && Date.now() > hushTo ? st().routes.photos : null, 0.9);
     if (app !== 'photos') snd.bed('idle', null, 0, 600);
     if (app === 'map') GH.MAP.mount(document.querySelector('.mp-c'), st().routes.map || '');
   };
@@ -1022,6 +1055,10 @@
   let nahAt = 0, nahI = 0;
   X.nah = () => { if (Date.now() - nahAt < 4000) return; nahAt = Date.now(); UI().think(NAH[nahI++ % NAH.length]); };
   X.nocm = () => { if (Date.now() - nahAt < 4000) return; nahAt = Date.now(); UI().think(st().acct === 'juni' ? 'I’m not posting anything as her.' : 'I haven’t posted since last October. I’m not starting tonight.'); };
+  X.nocm2 = () => UI().think('I’m right here.');
+  X.slip = (a) => { const [th, i] = a.split('|'), m = E.threadMsgs(th)[+i]; if (m && !m.unsent && m.x) GH.WALL.slip(th, m, nm(W.threads[th].with)); };
+  X.typecm = () => { if (GH.OT.typeKey) GH.OT.typeKey(); };
+  X.postcm = () => { if (GH.OT.typeDone) GH.OT.typeDone(); };
   X.notmine = (a) => { if (Date.now() - nahAt < 4000) return; nahAt = Date.now(); UI().think(a === '1' ? 'I don’t know what else to say.' : 'I can read these. I’m not going to answer as her.'); };
   X.gq = () => { ui.ta = false; go('search'); };
   X.menu = () => { ui.menu = !ui.menu; E.changed(); };
@@ -1045,7 +1082,7 @@
   };
   X.apw = () => {
     const v = ui.apw.replace(/[^a-z]/gi, '').toUpperCase();
-    if (v === 'TOMAS') { ui.apw = ''; E.set('specimens_open'); E.clue('specimens'); GH.sfx && GH.sfx.unlock2(); UI().think('Tomas. The key was his name the whole time.'); }
+    if (v === 'TOMAS') { ui.apw = ''; E.set('specimens_open'); E.clue('specimens'); GH.sfx && GH.sfx.unlock2(); }
     else { ui.apwErr++; GH.sfx && GH.sfx.fail(); }
     E.changed();
   };
@@ -1067,6 +1104,7 @@
     const c = snd.clipState();
     if (c && c.n === n) { snd.stopClip(); E.changed(); return; }
     if (n === 'v_vm' && !E.has('vm_ready')) { UI().think(E.has('vm_tried') ? 'Not yet. I can’t.' : 'A year, and I’ve never pressed play. I can’t. Not yet.'); E.set('vm_tried'); return; }
+    if (n === 'v_threat' && !E.has('let_in')) { st().vars.letin = st().clock; E.set('let_in'); UI().toast('pc', 'Phone Link Player', 'Installed. No restart needed.'); GH.sfx.notify(); }
     if (WV.h) waveStop();
     snd.clip(n, (t) => { tickClip(n, t); if (n === 'v_vm' && t != null) vmAt(t); if (t == null) E.changed(); });
     st().seen['clip:' + n] = 1;
@@ -1077,7 +1115,7 @@
   X.wvplay = () => wavePlay();
   X.wvseek = (t) => { const on = !!WV.h; if (on) waveStop(); WV.t = +t; waveApply(); if (on) wavePlay(); E.changed(); };
   X.wvreset = () => { WV.f1 = 60; WV.f2 = 6000; waveApply(); };
-  X.compose = () => { if (st().solved.d_final) UI().open('mail', 'compose'); else if (Date.now() - nahAt > 4000) { nahAt = Date.now(); UI().think('Not yet. I don’t have the whole thing.'); } };
+  X.compose = () => { if (E.has('juni_done')) UI().open('mail', 'compose'); else if (Date.now() - nahAt > 4000) { nahAt = Date.now(); UI().think('Not yet. I don’t have the whole thing.'); } };
   X.dhome = () => { ui.dq = ''; UI().open('drift', ''); };
   X.dback = () => UI().open('drift', '');
   X.dopen = (id) => UI().open('drift', id);
@@ -1093,6 +1131,7 @@
   };
   X.mzoom = (f) => GH.MAP.zoom(+f);
   X.mlayer = () => { GH.MAP.set(GH.MAP.layer === 'sat' ? 'map' : 'sat'); E.changed(); };
+  X.mnear = () => { GH.MAP.near = !GH.MAP.near; GH.MAP.draw(); E.changed(); };
   X.gps = (v) => { const r = mapMatches(v); UI().open('map', r && r[0] ? r[0].id : ''); };
   X.mqx = () => { ui.mq = ''; E.changed(); };
   X.rx = (a) => { const [id, k] = a.split('|'); ui.liked[id] = k; GH.sfx && GH.sfx.like(); E.changed(); };
@@ -1107,6 +1146,7 @@
     const { rc, evs } = picked();
     if (!rc.length || !evs.length || ui.sending) return;
     ui.sending = true; GH.sfx && GH.sfx.send(); E.changed();
+    if (!(E.speed && E.speed < 0.5) && !E.has('rv_called') && !rc.some((r) => r.id === 'abbott')) { E.set('rv_called'); GH.OT.offer(); return; }   // the phone rings
     if (!(E.speed && E.speed < 0.5)) sendT = setTimeout(() => X.sendGo(), 9000);
   };
   X.undo = () => { clearTimeout(sendT); ui.sending = false; E.changed(); };
@@ -1137,6 +1177,8 @@
     E.choose(th, +i);
   };
   /* somebody else at the keyboard */
+  X.ans = (a) => { const [th, i] = a.split('|'), q = ui.ask && ui.ask[th]; if (q) q.pick(+i); };
+  A.tickClip = tickClip;
   A.ghost = async (th, text) => {
     if (E.speed && E.speed < 0.5) return;
     for (let n = 1; n <= text.length; n++) { ui.draft = { th, s: text.slice(0, n) }; E.changed(); GH.sfx && GH.sfx.key(); await pause(85 + Math.random() * 130); }

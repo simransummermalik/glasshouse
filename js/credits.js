@@ -39,5 +39,6 @@
  [
   "Everything else",
   "Public domain (CC0) photographs from StockSnap and Flickr, with thanks to the photographers: Justin Luebke, Matt Benson, akaGelo, ritika000. Several pictures are composites made for this game. None of the people pictured have anything to do with the story."
- ]
+ ],
+ ["Bedroom at night, the light blue bike, hands with dough", "StockSnap, CC0. The bedroom was darkened and given phone camera noise."]
 ];

@@ -8,13 +8,13 @@ Tonight, Juni's account posted.
 
 You are Sam. You have her social network, her messages, an old webmail inbox, a map, a photo viewer, and until about 5:30 in the morning to work out what happened.
 
-- **Length:** about one to one and a half hours for the story, closer to two if you read everything
-- **Endings:** 4
-- **Secrets:** 14
+- **Length:** about two hours, longer if you read everything
+- **Endings:** 6
+- **Secrets:** 15
 - **Players:** 1
 - **Sound:** wear headphones, some clues can only be heard
 
-*The game deals with grief, a missing person, a death, and threats of violence. Nothing graphic. Every person, place and website in it is made up.*
+*The game deals with grief, a missing person, deaths, stalking, being watched, someone impersonating family, and mob violence. Nothing graphic, but it's meant to upset you. Every person, place and website in it is made up.*
 
 ## How to run it
 
@@ -26,24 +26,28 @@ The game saves by itself in your browser. "Start over" on the title page erases 
 
 ## How to play
 
-**Look around.** The game is a browser with tabs, like a real one. Read posts and comments, open profiles, search for names, and go through old messages.
+**Go anywhere.** Once you're into Juni's account, about ten minutes in, the night opens up. Follow whoever you want, talk to anyone, in any order. The big moments happen when you've found enough, and some things happen whether you're ready or not. Who you talk to matters: if you ask the wrong person too early, things start to disappear.
+
+**Nobody explains anything.** People lie to you, or they hand you something. Sam won't tell you what a clue means either. You work it out from the times, the plates, the file details and the photos.
 
 | Tab or app | What it's for |
 | --- | --- |
 | Glasshouse | The social network. Feed, groups, messages, search, settings |
 | Mail | Sam's inbox. Voicemails and call recordings land here too |
 | Driftback | An archive of old web pages. Good for things people deleted |
-| Maps | Look up places and coordinates. Has a satellite view |
-| Photos | Zoom in, raise the exposure, click on what you find |
+| Maps | Look up places and coordinates. Has a satellite view, and shows where your neighbors are |
+| Photos | Zoom in, raise the exposure, click on what you find. **Info** shows a file's details |
 | Reel | Sam's audio editor. It turns up when you need it |
 
-**Look up.** Important things get printed and taped to the wall behind the monitor. Click **Look up** in the taskbar to see it. When something you've found raises a question, Sam pins a note there. Drag red string from the note to the prints that answer it. If you're wrong, the string falls off.
+**Look up.** Things you find get printed and taped to the wall behind the monitor. Click **Look up** in the taskbar to see it. Drag from any print to any other to tie string between them. If the two really belong together, the string holds. If they don't, it falls off. That's all the wall ever tells you.
 
-**Talk to people.** They write to you, and you choose what to say. Some of them need to be shown proof first.
+**Print what people say.** Point at any message and press the little printer to put it on the wall. Some people take their messages back.
 
-**If you're stuck,** click the yellow note in the taskbar. It shows what Sam is trying to do and gives hints, one at a time, starting small.
+**Talk to people.** You choose what to say, and **Show evidence** puts something in front of them. People change their story when you do. A conversation stays open, so you can come back with something better.
 
-Drag to move around the wall and scroll to zoom. `Esc` closes things and skips scenes.
+**If you're stuck,** click the yellow note in the taskbar. It lists what Sam is wondering about, and gives hints if you ask, starting vague.
+
+Drag an empty bit of wall to move around it, and scroll to zoom. `Esc` closes things and skips scenes.
 
 ## The story
 
@@ -52,38 +56,64 @@ Drag to move around the wall and scroll to zoom. `Esc` closes things and skips s
 
 ### What really happened
 
-**August 2, 2015.** Caleb Voss, 17 and drunk, takes Truck 17 from his father's company and hits Tomas Reyes, who is walking home on the quarry road. His father, Richard, calls the site foreman, Hank Dorsey. Hank hides Tomas and his bicycle in the flooded Ashby Quarry. Richard pays cash to repair the truck, and everyone is told it hit a deer. Sheriff Abbott, Richard's brother-in-law, closes the case.
+**Since 2004.** Voss Development has been getting rid of people who get in its way: a bookkeeper, a surveyor, a driver, a planning clerk. Each time, a company truck "hits a deer," the Gazette prints one line on page 9 saying somebody "has resigned and left the area," and within a day or two somebody in town gets something nice from the Wren Hollow Fund. They're all in the flooded Ashby Quarry. Sheriff Abbott and Gwen Marsh, who runs the bakery, are trustees of the Fund.
 
-At 1:12 that same morning, Juni is across the lake taking a long-exposure photo called *Night Swim*. The truck is in the corner of it. She doesn't notice for months.
+**August 2, 2015.** The fifth one is an accident. Caleb Voss, 17 and drunk, takes Truck 17 from his father's house and hits Tomas Reyes. Tomas always walked home, but that night he was wheeling a light blue bike with a flat tire. He'd just bought it as a surprise for his sister Lucia, so nobody knew about it except the woman who sold it, and whoever hit him.
 
-**2016.** Her teacher, Mr. Lowe, enters the photo in a contest under his own name and wins. Richard sees it, understands what it shows, and starts asking for the original file. That makes Juni look harder at it. She finds the truck, finds Tomas's sister Lucia, and builds a case on a secret account called mothhours.
+At 1:12 that same morning, Juni is across the lake taking a long-exposure photo called *Night Swim*. The truck is in the corner of it. So is a wheel.
 
-**October 14, 2016, Lantern Night.** Juni is due to hand everything to a reporter the next day. The night before, she schedules a post for a year ahead, in case something happens to her. She fights with her best friend Priya, then goes to the dock. Hank follows her there. She calls Sam, who doesn't pick up, and goes into the water. The voicemail keeps recording, and under the wind you can hear Hank phoning Richard.
+**2016.** Her teacher, Mr. Lowe, enters the photo in a contest under his own name and wins. Richard Voss sees it and asks for the original file. That makes Juni look harder at it. She finds the truck, finds Lucia, and builds a case on a secret account called mothhours.
 
-A friend, Eli, is out on his boat. He pulls her out and drives her to the city. She lets everyone believe she's dead, because Hank had threatened Sam.
+**October 14, 2016, Lantern Night.** Juni is due to hand everything to a reporter the next day, so this one is planned. Gwen makes the missing poster at 6:20 in the evening. The Fund paid for the search supplies the day before. Lowe is told to write Juni a message asking her out to the boathouse. Hank Dorsey, the foreman, follows her to the dock, and Sheriff Abbott stands back by the trees with his radio on. She calls Sam, who doesn't pick up, and goes into the water. The voicemail keeps recording.
 
-**Tonight.** The scheduled post goes up. The quarry, with Tomas still in it, gets filled with concrete at 7 AM, on a Sunday, while nobody is looking.
+Eli, Gwen's son, is out on his boat. He pulls Juni out and drives her to the city. She tries to write to the reporter that November, and somebody slides a photo of her mother asleep under her door. So she stays dead. Gwen has known all year, and has spent it holding Diane's hand. The Fund has been paying part of Sam's rent.
+
+**Tonight.** Juni's scheduled post goes up at 11:30. At 11:52 the concrete pour that will seal the quarry gets moved up two weeks, to 7 AM.
 
 ### How the night goes
 
-| Time | How it opens | What you work out |
-| --- | --- | --- |
-| 11:48 PM | Juni's call, then a year of Sam's phone going by | Juni wrote the post herself |
-| 12:05 AM | Juni's last camcorder tape, from Lantern Night | Why she and Priya fought |
-| 12:40 AM | The lamp flickers and a moth gets in | Her secret account, and what Lowe did |
-| 1:15 AM | The room goes quiet and Juni is "active now" | What's in the photo, and who else is logged in |
-| 2:10 AM | Sam falls asleep, and dreams about the tape | Who nightjar is, and who was on the dock |
-| 3:05 AM | Strangers find Sam's number | Who was driving, and that Juni is alive |
-| 4:30 AM | The whole wall, end to end | The full order of events, and who to send it to |
+| Time | How it opens |
+| --- | --- |
+| 11:48 PM | Juni's call, then a year of Sam's phone going by |
+| 12:05 AM | Juni's last camcorder tape. From here everything is open |
+| 12:40 AM | The lamp flickers and a moth gets in |
+| 1:15 AM | The room goes quiet and Juni is "active now" |
+| 2:10 AM | Sam falls asleep, and dreams about the tape |
+| 3:05 AM | Strangers find Sam's number |
+| 4:30 AM | The whole wall, end to end, and then a message |
+
+Things you can find out, in whatever order you get to them:
+
+- **The post:** Juni wrote it herself, a year ago
+- **Priya** was screaming at Juni at 10:44, and has lied about it for fourteen episodes
+- **Mr. Lowe** says he was at the boathouse at eleven. He's on stage in the Gazette at 11:31
+- **The truck** in Night Swim has the same plate as Hank's "deer" truck
+- **Caleb** changes his story every time you show him something, then types "you can't even see the bike in that." He takes it back after about half a minute, so print it
+- **The voicemail** has two sounds hidden in it. The low one is Hank on the phone. The high one is a police radio, saying the same words the scanner posted at 11:48
+- **Her missing poster** was made five and a half hours before she went missing
+- **Five deer, five people** who "left the area"
+- **The Fund's list** has Sam's name at the bottom, and it matches the "courtesy credit" on Sam's rent
+- **"Mom's" photo** at 3:36 AM is of Mom, asleep, taken with Juni's phone
+
+### The other person
+
+Sheriff Abbott has Juni's phone, so he can use her account. Just after the call at 1:36 AM an email arrives with a recording of it. If you press play, that's what lets him into Sam's computer. After that he has his own mouse pointer.
+
+- **1:15 AM:** he deletes Juni's messages with Lucia while you're reading them.
+- **About 2:33 AM:** he goes through Sam's own messages with Juni and deletes those.
+- **"Mom":** Diane has been locked out of her account since Friday, and she says so in an email just before five. Until then you've been talking to Gwen, who types like Diane does, and later to Abbott, who never uses an apostrophe. Gwen's fake posts say they're from near Main St. Diane lives on Birch Ln.
+- **After 3:50 AM** the town starts posting as if Sam is already gone. Around 4:36 the printer prints Sam's own missing poster. By then, on the map, everyone is at Mom's house.
 
 ### The endings
 
-It comes down to who you send the case to.
+When you press Send, the phone rings before it goes. It's Richard Voss, and he's nice. Juni can come home. All you have to do is not send it. After that, each ending plays out live on Sam's computer. It depends on what you told him, who you sent it to, how much you found, and what you told "Mom."
 
-- **Daylight:** Deputy Kim or the reporter Mara Quinn, with a strong case, and Caleb persuaded to confess. The pour is stopped, Tomas is found, and Juni comes home.
-- **First Light:** Kim or Quinn, but without enough evidence or without Caleb. It works, slowly.
-- **Wildfire:** posted publicly and to neither of them. It goes viral and the pour happens anyway.
-- **Still Water:** anything that includes Sheriff Abbott. He warns Richard and the trucks start early.
+- **Daylight:** Deputy Kim or the reporter Mara Quinn, with a strong case. Then two people write to you, both saying they're Juni, and you have to work out which one to let in.
+- **First Light:** Kim or Quinn, but without enough. Everyone you talked to tonight sends you the same message in the same minute. Then Kim goes to the quarry alone, and you follow it on the scanner.
+- **Wildfire:** posted publicly and to neither of them. The crowd finds Caleb's house.
+- **Still Water:** anything that includes Sheriff Abbott. He erases Juni and Tomas while you watch.
+- **One of Ours:** you told Richard okay. Everybody gets what they want, until next August.
+- **Goodnight, Baby:** you told "Mom" where Juni works, or you opened the door to the wrong person.
 
 After any ending you can go back to 4:30 AM and choose again.
 
@@ -96,10 +126,11 @@ Plain HTML, CSS and JavaScript. No framework and no build step.
 ```
 index.html          the page
 css/game.css        all the styling
-js/story.js         goals, conversations, what triggers what, endings
+js/story.js         leads, conversations, what triggers what, endings
 js/world.js         people, posts, messages, mail, archived pages, places
-js/cards.js         the prints and questions on the wall
+js/cards.js         the prints on the wall, and which ones belong together
 js/scenes.js        how each part of the night opens
+js/other.js         the other person on your computer, Richard's call, and what happens after you press Send
 js/engine.js        saves, the clock, conditions, conversations
 js/apps.js          Glasshouse, Mail, Driftback, Maps, Photos, Reel
 js/wall.js          the wall and the string

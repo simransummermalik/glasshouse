@@ -3,15 +3,15 @@
   const GH = (window.GH = window.GH || {});
   const W = GH.W, S = GH.S;
   const E = (GH.E = {});
-  const KEY = 'glasshouse.save.v1', EKEY = 'glasshouse.endings.v1';
+  const KEY = 'glasshouse.save.v2', EKEY = 'glasshouse.endings.v1';
   const UI = () => GH.UI || {};
 
   /* ---------- state ---------- */
   function fresh() {
     return {
-      v: 1, ch: 0, clock: 23 * 60 + 48, acct: 'sam',
+      v: 2, ch: 0, clock: 23 * 60 + 48, acct: 'sam',
       f: {}, clues: { juni: 1, sam: 1 }, ev: {}, seen: {}, mail: {}, mailRead: {}, tm: {}, unread: {}, wiped: {}, dlg: {}, dlgOn: {}, vars: {},
-      photos: ['ju_come', 'ju_smile', 'ju_arms'], solved: {}, tries: {}, hints: {}, sec: {}, tdone: {}, chStarted: { 0: 1 },
+      photos: ['ju_come', 'ju_smile', 'ju_arms'], solved: {}, prints: [], hints: {}, sec: {}, tdone: {}, chStarted: { 0: 1 },
       routes: { gh: 'home', mail: '', drift: '', photos: '', map: '', book: 'obj' }, app: 'gh',
       played: 0, ending: null, cp: null, sound: true, pick: { ev: {}, rc: {} }, started: false,
     };
@@ -45,7 +45,7 @@
     return d.getFullYear() === n.getFullYear() ? `${MON[d.getMonth()]} ${d.getDate()}` : E.fmtDate(ms);
   };
   E.setClock = (hhmm) => { const m = E.clockMin(hhmm); if (m > st().clock) st().clock = m; };
-  E.tick = (min) => { st().clock += min; };
+  E.tick = (min) => { st().clock = Math.max(st().clock, Math.min(st().clock + min, E.cap())); };
 
   /* ---------- conditions ---------- */
   E.has = (f) => !!st().f[f];
@@ -54,10 +54,13 @@
     for (const tok of req) {
       if (tok == null) continue;
       let ok;
-      if (tok.includes('|')) ok = tok.split('|').some((x) => E.cond([x]));
+      const many = /^(\d)of:(.+)$/.exec(tok);
+      if (many) ok = many[2].split(',').filter((x) => E.cond([x])).length >= +many[1];
+      else if (tok.includes('|')) ok = tok.split('|').some((x) => E.cond([x]));
       else if (tok[0] === '!') ok = !E.cond([tok.slice(1)]);
       else if (tok.startsWith('ch>=')) ok = st().ch >= +tok.slice(4);
-      else if (tok.startsWith('ch==')) ok = st().ch === +tok.slice(4);
+      else if (/^chs\d$/.test(tok)) ok = !!st().chStarted[+tok.slice(3)];
+      else if (tok.startsWith('t>=')) ok = st().clock >= E.clockMin(tok.slice(3));
       else if (tok.startsWith('solved:')) ok = !!st().solved[tok.slice(7)];
       else if (tok.startsWith('clue:')) ok = !!st().clues[tok.slice(5)];
       else if (tok.startsWith('seen:')) ok = !!st().seen[tok.slice(5)];
@@ -80,7 +83,7 @@
   E.load = () => {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) { const s = JSON.parse(raw); if (s && s.v === 1) return s; }
+      if (raw) { const s = JSON.parse(raw); if (s && s.v === 2) return s; }
     } catch (e) { /* ignore */ }
     return null;
   };
@@ -158,8 +161,9 @@
   /* ---------- actions ---------- */
   const wait = (ms) => new Promise((r) => setTimeout(r, ms * (E.speed || 1)));
   E.wait = wait;
-  E.run = async (acts) => {
-    for (const a of acts || []) await E.act(a);
+  /* belongs: the game these were meant for. if you've started over or gone back since, they're dropped */
+  E.run = async (acts, belongs) => {
+    for (const a of acts || []) { if (belongs && belongs !== E.st) return; await E.act(a); }
   };
   E.act = async (a) => {
     const [k, ...x] = a;
@@ -175,8 +179,10 @@
       case 'think': UI().think && UI().think(x[0]); break;
       case 'mail': deliverMail(x[0]); break;
       case 'dlg': E.dlgStart(x[0]); break;
+      case 'close': x.forEach(E.dlgClose); break;
+      case 'hush': if (GH.A && GH.A.hush) GH.A.hush(); break;
       case 'chapter': await E.chapter(x[0]); break;
-      case 'clock': E.setClock(x[0]); E.changed(); break;
+      case 'clock': E.setClock(x[0]); E.changed(); setTimeout(() => E.live(), 400); break;
       case 'tick': E.tick(x[0]); E.changed(); break;
       case 'acct': st().acct = x[0]; st().routes.gh = 'home'; E.changed(); break;
       case 'open': UI().open && UI().open(x[0], x[1]); break;
@@ -185,6 +191,7 @@
       case 'call': if (UI().call) await UI().call(x[0]); break;
       case 'music': if (GH.snd) GH.snd.music(x[0], x[1]); break;
       case 'ghost': if (GH.A && GH.A.ghost) await GH.A.ghost(x[0], x[1]); break;
+      case 'other': if (GH.OT) await GH.OT.run(x[0]); break;
       default: console.warn('unknown action', a);
     }
   };
@@ -210,20 +217,24 @@
   E.mailUnread = () => E.mailList().filter((id) => !W.mail[id].read && !st().mailRead[id]).length;
 
   /* ---------- triggers ---------- */
-  const running = {};
+  let running = {}, runFor = null;
   E.checkTriggers = () => {
     if (!st().started || E.paused) return;
+    if (runFor !== E.st) { runFor = E.st; running = {}; }
+    const me = E.st, mine = running;
     S.trig.forEach((t, i) => {
-      if (st().tdone[i] || running[i]) return;
-      if (!E.cond(t.if)) return;
-      running[i] = 1;
-      E.run(t.do).then(() => { st().tdone[i] = 1; delete running[i]; E.changed(); });
+      if (st().tdone[i] || mine[i]) return;
+      if (!E.cond(t.if) && !(t.or && E.cond(t.or))) return;
+      mine[i] = 1;
+      E.run(t.do, me).then(() => { if (E.st !== me) return; me.tdone[i] = 1; delete mine[i]; E.changed(); });
     });
   };
 
   /* ---------- chapters ---------- */
-  let chBusy = null;
+  let chBusy = null, chFor = null;
   E.chapter = async (n) => {
+    if (chFor !== E.st) { chFor = E.st; chBusy = null; }
+    const me = E.st;
     if (st().ch >= n) {
       if (!st().chStarted[n]) await startChapter(n);
       return;
@@ -231,6 +242,7 @@
     if (chBusy) return chBusy;
     chBusy = (async () => {
       if (UI().scene) await UI().scene(n);
+      if (E.st !== me) return;
       st().ch = n;
       E.setClock(S.chapters[n].time);
       if (n === 6) E.checkpoint();
@@ -238,11 +250,13 @@
       await startChapter(n);
     })();
     await chBusy;
-    chBusy = null;
+    if (E.st === me) chBusy = null;
   };
   async function startChapter(n) {
     if (st().chStarted[n]) return;
-    await E.run(S.chapters[n].start || []);
+    const me = E.st;
+    await E.run(S.chapters[n].start || [], me);
+    if (E.st !== me) return;
     st().chStarted[n] = 1;
     E.changed();
     E.checkTriggers();
@@ -251,33 +265,23 @@
     // re-run anything interrupted by a reload
     for (let n = 1; n <= st().ch; n++) if (!st().chStarted[n]) startChapter(n);
     for (const id in st().dlg) { const d = st().dlg[id]; if (!d.done) E.dlgPump(id); }
+    E.takeBacks();
     E.checkTriggers();
   };
 
-  /* ---------- objectives ---------- */
-  E.objectives = (ch = st().ch) => S.obj.map((o, i) => ({ ...o, i })).filter((o) => o.ch === ch && E.cond(o.show)).map((o) => ({ ...o, ok: E.cond(o.done) }));
-  E.currentObj = () => E.objectives().find((o) => !o.ok) || null;
+  /* ---------- leads ----------
+     Whatever Sam has come across so far, in no order. */
+  E.objectives = () => (st().clock > 3000 ? [] : S.obj).map((o, i) => ({ ...o, i })).filter((o) => E.cond(o.show)).map((o) => ({ ...o, ok: E.cond(o.done) })).filter((o) => !o.ok);
+  E.leadsDone = () => S.obj.filter((o) => E.cond(o.show) && E.cond(o.done)).length;
   E.hint = (i) => { st().hints[i] = (st().hints[i] || 0) + 1; E.changed(); };
 
-  /* ---------- deductions ---------- */
-  const SOLVE_EV = { d_session: 'ev_scanner' };
-  E.dedVisible = () => S.ded.filter((d) => d.ch <= st().ch && E.cond(d.show));
-  E.cluesOf = (cat) => Object.keys(st().clues).filter((id) => W.clues[id] && W.clues[id][0] === cat).sort((a, b) => W.clues[a][1].localeCompare(W.clues[b][1]));
-  E.solve = (id, answers) => {
-    const d = S.ded.find((x) => x.id === id);
-    if (!d || st().solved[id]) return true;
-    const ok = d.b.every((b, i) => answers[i] === b[1]);
-    if (ok) {
-      st().solved[id] = 1; E.tick(4);
-      if (SOLVE_EV[id]) E.addEv(SOLVE_EV[id]);
-      GH.sfx && GH.sfx.solve();
-      E.changed(); E.checkTriggers();
-    } else {
-      st().tries[id] = (st().tries[id] || 0) + 1;
-      GH.sfx && GH.sfx.fail();
-      E.changed();
-    }
-    return ok;
+  /* ---------- things that belong together (wall.js decides when) ---------- */
+  const SOLVE_EV = { d_session: 'ev_scanner', d_deer: 'ev_five' };
+  E.solve = (id) => {
+    if (st().solved[id]) return;
+    st().solved[id] = 1; E.tick(4);
+    if (SOLVE_EV[id]) E.addEv(SOLVE_EV[id]);
+    E.changed(); E.checkTriggers();
   };
 
   /* ---------- threads ---------- */
@@ -290,6 +294,8 @@
       const n = w === 'all' ? stat.length : w;
       for (let i = stat.length - n; i < stat.length; i++) if (stat[i]) stat[i].unsent = 1;
     }
+    const cut = (st().gone || {})[th] || 0;
+    for (let i = 0; i < cut && i < stat.length; i++) stat[i].unsent = 1;
     const live = (st().tm[th] || []).map((m) => ({ ...m, t: E.parse(m.t) }));
     return stat.concat(live);
   };
@@ -310,18 +316,20 @@
 
   E.wipe = async (th) => {
     if (st().wiped[th] === 'all') return;
+    const me = E.st;
     const total = (W.threads[th].msgs || []).length;
     for (let i = (st().wiped[th] || 0) + 1; i <= total; i++) {
       st().wiped[th] = i; E.changed();
       GH.sfx && GH.sfx.unsend();
       await wait(330);
+      if (E.st !== me) return;
     }
     st().wiped[th] = 'all'; E.changed();
   };
 
   /* ---------- conversations ---------- */
   E.typing = {};
-  const pumping = {};
+  let pumping = {}, pumpFor = null;
   const dlgDef = (id) => S.dlg[id];
   E.dlgStart = (id) => {
     if (st().dlg[id]) return;
@@ -338,12 +346,18 @@
     if (!d || d.done) return null;
     return { id, d, node: dlgDef(id).n[d.node] };
   };
+  E.dlgClose = (id) => { const d = st().dlg[id]; if (!d) { st().dlg[id] = { node: S.dlg[id].start, pos: 0, did: 1, done: 1 }; return; } if (d.done) return; d.done = 1; const th = dlgDef(id).th; if (st().dlgOn[th] === id) delete st().dlgOn[th]; E.changed(); };
+  /* some people think better of it */
+  const takeBack = (m) => { if (m.unsent) return; m.unsent = 1; GH.sfx && GH.sfx.unsend(); E.changed(); };
+  E.takeBacks = () => Object.values(st().tm).forEach((L) => L.forEach((m) => { if (m.un && !m.unsent) setTimeout(() => takeBack(m), 9000); }));
   function push(th, f, x, extra) {
     (st().tm[th] = st().tm[th] || []).push({ f, x, t: st().clock, ...(extra || {}) });
   }
   E.dlgPump = async (id) => {
+    if (pumpFor !== E.st) { pumpFor = E.st; pumping = {}; E.typing = {}; }
     if (pumping[id]) return;
-    pumping[id] = 1;
+    const me = E.st, mine = pumping, gone = () => E.st !== me;
+    mine[id] = 1;
     const D = dlgDef(id), d = st().dlg[id], th = D.th, who = W.threads[th].with;
     try {
       for (;;) {
@@ -352,22 +366,27 @@
         while (d.pos < lines.length) {
           const line = lines[d.pos];
           const text = typeof line === 'string' ? line : line.t || '';
+          if (d.done) return;
           E.typing[th] = 1; E.changed();
+          if (line.w) { await wait(line.w); if (gone()) return; E.typing[th] = 0; E.changed(); await wait(1100); if (gone()) return; d.pos++; continue; }   // starts to type, and stops
           await wait(450 + Math.min(2200, text.length * 24) + (line.img ? 600 : 0) + (line.voice ? 1800 : 0));
+          if (gone() || d.done) return;
           E.typing[th] = 0;
           if (line.voice) push(th, who, line.t || '', { voice: line.voice });
           else if (typeof line === 'string') push(th, who, line);
-          else push(th, who, line.t || '', { img: line.img });
+          else if (line.img) push(th, who, line.t || '', { img: line.img });
+          else { push(th, who, line.t, { k: line.k, un: line.un ? 1 : 0 }); if (line.un) { const L = st().tm[th], m = L[L.length - 1]; setTimeout(() => takeBack(m), line.un * (E.speed || 1)); } }
           d.pos++;
           if (!UI().isOpenThread || !UI().isOpenThread(th)) {
             st().unread[th] = (st().unread[th] || 0) + 1;
-            if (d.pos === 1 || !lines[d.pos]) UI().toast && UI().toast('gh', W.people[who].n, line.voice ? 'sent a voice message' : text || 'sent a photo', 'msg', th);
+            if (d.pos === 1 || !lines[d.pos] || !(st().tm[th] || []).length) UI().toast && UI().toast('gh', W.people[who].n, line.voice ? 'sent a voice message' : text || 'sent a photo', 'msg', th);
           }
           GH.sfx && GH.sfx.msg();
           E.changed();
           await wait(160);
+          if (gone()) return;
         }
-        if (node.do && !d.did) { d.did = 1; await E.run(node.do); }
+        if (node.do && !d.did) { d.did = 1; await E.run(node.do, me); if (gone()) return; }
         if (node.end) { d.done = 1; delete st().dlgOn[th]; E.tick(3); E.changed(); E.checkTriggers(); break; }
         if (node.go) { d.node = node.go; d.pos = 0; d.did = 0; continue; }
         if (node.br) {
@@ -377,19 +396,20 @@
         break; // waiting for player
       }
     } finally {
-      pumping[id] = 0;
-      E.typing[th] = 0;
-      E.changed();
+      mine[id] = 0;
+      if (!gone()) { E.typing[th] = 0; E.changed(); }
     }
   };
   E.dlgWaiting = (th) => {
     const a = E.activeDlg(th);
-    if (!a || pumping[a.id]) return null;
+    if (!a || (pumpFor === E.st && pumping[a.id])) return null;
     const lines = a.node.s || [];
     if (a.d.pos < lines.length) return null;
     if (!a.node.o && !a.node.p) return null;
     return a;
   };
+  /* what Sam could say right now. [text, next, extra, index] */
+  E.options = (a) => (a.node.o || []).map((o, i) => [o[0], o[1], o[2] || {}, i]).filter((o) => E.cond([].concat(o[2].if)));
   E.choose = (th, i) => {
     const a = E.dlgWaiting(th);
     if (!a) return;
@@ -432,17 +452,26 @@
     const n = S.chapters[st().ch + 1];
     return n ? E.clockMin(n.time) - 7 : 29 * 60 + 35;
   };
-  E.live = () => {
-    (W.live || []).forEach((l) => {
-      if (st().seen['live:' + l.r] || E.parse(l.at) > E.now()) return;
-      st().seen['live:' + l.r] = 1;
-      if (l.fx) { if (E.now() - E.parse(l.at) < 40 * 60000 && UI().event) UI().event(l.fx); return; }
-      if (E.now() - E.parse(l.at) < 50 * 60000 && UI().toast) { UI().toast('gh', W.people[l.by].n, l.x, 'msg', l.r); GH.sfx && GH.sfx.notify(); }
-    });
+  /* what other people do while you're busy. one thing at a time, and never over a voice. */
+  let liveBusy = false;
+  const lkey = (l) => 'live:' + (l.k || l.r);
+  E.live = async () => {
+    if (liveBusy || !st().started || st().ending || !(UI().live && UI().live()) || (GH.snd && GH.snd.clipState())) return;
+    const l = (W.live || []).filter((x) => !st().seen[lkey(x)] && E.parse(x.at) <= E.now() && E.cond(x.if)).sort((a, b) => E.parse(a.at) - E.parse(b.at))[0];
+    if (!l) return;
+    st().seen[lkey(l)] = 1;
+    if (!l.must && E.now() - E.parse(l.at) > 25 * 60000) return E.live();
+    liveBusy = true;
+    try {
+      if (l.fx) await UI().event(l.fx);
+      else { UI().toast(l.app || 'gh', W.people[l.by] ? W.people[l.by].n : l.by, l.x, 'msg', l.r); GH.sfx && GH.sfx.notify(); }
+    } finally { liveBusy = false; E.save(); }
+    setTimeout(() => E.live(), 11000);
   };
   setInterval(() => {
     if (!st().started || st().ending || E.paused || document.hidden || !(UI().live && UI().live())) return;
     if (st().clock < E.cap()) E.tick(1);
+    E.checkTriggers();
     E.live();
     E.changed();
   }, 20000);
@@ -477,19 +506,31 @@
     const keys = E.strength(evs);
     c.phished = E.has('phished');
     c.statement = E.has('caleb_statement');
+    c.letin = E.has('let_in') ? E.fmtClock(E.parse(st().vars.letin || st().clock)) : '';
+    c.kind = E.has('priya_done') && !E.has('priya_hurt');
     let id;
     if (rc.abbott) id = 'still';
     else if (!rc.kim && !rc.quinn) id = 'wildfire';
-    else if (keys.size >= 5 && c.statement && st().solved.d_final) id = 'daylight';
+    else if (keys.size >= 7 || (keys.size >= 5 && c.statement)) id = 'daylight';
     else id = 'firstlight';
+    if ((id === 'daylight' || id === 'firstlight') && E.has('told_where')) id = 'baby';
     st().ending = { id, c, keys: [...keys], at: st().clock };
     E.set('sent');
     E.tick(20);
-    recordEnding(id);
-    if (S.endings[id].sec) E.secret(S.endings[id].sec);
+    if (E.speed && E.speed < 0.5) E.settle();
     E.changed();
     UI().ending && UI().ending();
   };
+  /* he makes an offer, and you take it */
+  E.takeDeal = () => {
+    st().ending = { id: 'home', c: {}, keys: [], at: st().clock };
+    E.set('sent');
+    if (E.speed && E.speed < 0.5) E.settle();
+    E.changed();
+    UI().ending && UI().ending();
+  };
+  /* an ending only counts once you've lived through it */
+  E.settle = () => { const en = st().ending; if (!en) return; recordEnding(en.id); if (S.endings[en.id].sec) E.secret(S.endings[en.id].sec); };
 
   /* ---------- new game ---------- */
   E.newGame = () => {

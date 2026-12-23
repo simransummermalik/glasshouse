@@ -87,7 +87,7 @@
       stroke(S.rail, '#9b9b9b', V.s > 1 ? 2.4 : 1.4); if (V.s > 1) stroke(S.rail, '#fff', 1.4, [6, 6]);
     }
     flat();
-    labels(sky);
+    labels(sky); dots();
     const mi = [[5280, '1 mi'], [2640, '2,640 ft'], [1000, '1,000 ft'], [500, '500 ft'], [200, '200 ft'], [100, '100 ft'], [50, '50 ft']].find(([f]) => (f / 8.46) * V.s < 118) || [50, '50 ft'];
     bar.firstChild.style.width = Math.round((mi[0] / 8.46) * V.s) + 'px'; bar.lastChild.textContent = mi[1]; bar.classList.toggle('sky', sky);
   }
@@ -162,6 +162,20 @@
       }
     });
   }
+  /* neighbors who share where they are. colored dots, no faces */
+  const DOT = ['#c0504a', '#4a7fb5', '#3b7a57', '#8a5aa8', '#c98a2b', '#5b7f9b', '#b5533c', '#2f8f8a', '#7b5ea7'];
+  function dots() {
+    if (!GH.MAP || !GH.MAP.near || !GH.E.has('reset_done')) return;
+    const t = GH.E.st.clock;
+    Object.keys(W.near).forEach((id, i) => {
+      const L = W.near[id].filter((p) => p[0] <= t), p = L[L.length - 1], who = W.people[id]; if (!p || !who) return;
+      const x = X(p[1]), y = Y(p[2]), r = 11; if (x < -30 || y < -30 || x > cw + 30 || y > ch + 30) return;
+      g.beginPath(); g.arc(x, y, r + 5, 0, 7); g.fillStyle = 'rgba(60, 134, 201, 0.18)'; g.fill();
+      g.beginPath(); g.arc(x, y, r + 1.6, 0, 7); g.fillStyle = '#fff'; g.fill(); g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = DOT[i % DOT.length]; g.fill();
+      g.font = '700 10px Arial, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(who.n.split(' ').map((w) => w[0]).join('').slice(0, 2), x, y + 0.5);
+      if (V.s > 1.5) { g.font = '600 11.5px Arial, sans-serif'; g.lineWidth = 3; g.strokeStyle = 'rgba(255, 255, 255, 0.9)'; g.strokeText(who.n.split(' ')[0], x, y + 21); g.fillStyle = '#26323a'; g.fillText(who.n.split(' ')[0], x, y + 21); }
+    });
+  }
   const ask = () => { if (!asked) asked = requestAnimationFrame(draw) || 1; };
 
   /* ---------- moving around ---------- */
@@ -223,7 +237,7 @@
   window.addEventListener('resize', () => { if (root.isConnected) { size(); draw(); } });
 
   GH.MAP = {
-    view: V, zoom: (f) => zoom(f, cw / 2, ch / 2, 240), draw,
+    view: V, near: true, zoom: (f) => zoom(f, cw / 2, ch / 2, 240), draw,
     get layer() { return layer; },
     set(l) { layer = l; if (l === 'sat' && !sat) { sat = new Image(); sat.onload = ask; sat.src = 'img/sat.jpg'; } ask(); },
     /* the page is redrawn around the canvas, so put it back each time */
