@@ -11,7 +11,7 @@
     diane: { h: 'dianehale', n: 'Diane Hale', cover: 'j_leaves', bio: 'Mother of two. Wren Hollow Elementary, 22 years. #BringJuniHome', loc: 'Wren Hollow', nb: 1840, fw: 260, av: { img: 'diane' } },
     priya: { h: 'priya.nk', n: 'Priya Nandakumar', cover: 'festWide', bio: 'host of @thejunifiles. she deserves the truth.', loc: 'Wren Hollow', nb: 9120, fw: 410, av: { img: 'priya' } },
     junifiles: { h: 'thejunifiles', n: 'The Juni Files', bio: 'A podcast about Lantern Night. Hosted by Priya Nandakumar. New episodes most Thursdays.', nb: 31200, fw: 1, av: { img: 'pod' }, sec: 's_episodes' },
-    caleb: { h: 'calebvoss', n: 'Caleb Voss', bio: '', loc: 'Wren Hollow', nb: 88, fw: 12, note: 'Caleb has deleted almost everything he ever posted.', av: { img: 'caleb' } },
+    caleb: { h: 'calebvoss', n: 'Caleb Voss', bio: 'piano. paper. mostly quiet these days.', loc: 'Wren Hollow', nb: 88, fw: 12, cover: 'cvSheet', note: 'There’s nothing here from before November 2015.', av: { img: 'caleb' } },
     richard: { h: 'richardvoss', n: 'Richard Voss', cover: 'resort', bio: 'Builder. Wren Hollow Town Council. Lakeshore Pines, opening 2018.', loc: 'Wren Hollow', nb: 3300, fw: 90, av: { img: 'richard' } },
     lakeshore: { h: 'lakeshorepines', n: 'Lakeshore Pines', bio: 'A lakeside resort by Voss Development. Opening 2018.', nb: 5200, fw: 3, cover: 'resort', av: { img: 'pines' } },
     hank: { h: 'hank.dorsey', n: 'Hank Dorsey', cover: 'j_deer', bio: 'Site foreman, Lakeshore Pines. Fish when I can.', loc: 'Wren Hollow', nb: 140, fw: 60, av: { img: 'hank' } },
@@ -114,9 +114,14 @@
     { id: 'jf_6', by: 'junifiles', t: '2017-01-12 18:00', text: 'Ep. 6: The Ex. Caleb Voss told deputies he saw Juni walking toward Cutter’s Point at 11:30 and went home. So why did his car leave the Cutter’s Point lot at 11:41?', likes: 4400, clues: ['caleb', 'cutters'] },
     { id: 'jf_1', by: 'junifiles', t: '2016-11-10 18:00', text: 'Ep. 1: The Girl on the Dock. What we know, what the sheriff says, and what doesn’t add up.', likes: 5200 },
 
-    /* --- Caleb --- */
+    /* --- Caleb --- the new him. the old one is in Driftback */
+    { id: 'c_keys', by: 'caleb', t: '2017-08-02 01:52', img: 'cvKeys', text: 'two years. i still can’t sleep on this one.', likes: 3, cm: [['terri', 'It’s been ten months, Caleb.'], ['tyler', 'he can’t even count']] },
+    { id: 'c_sheet', by: 'caleb', t: '2017-05-21 23:48', img: 'cvSheet', text: 'mom made me take lessons for nine years. it’s the only useful thing anybody in my family ever did.', likes: 6, cm: [['kev', 'nobody asked'], ['bex', 'who is this FOR']] },
     { id: 'c_last', by: 'caleb', t: '2016-10-20 23:10', text: 'I didn’t hurt Juni.', likes: 41, ncm: 2140,
       cm: [['terri', 'Then where is she, Caleb?'], ['bex', 'you were the last one with her'], ['tyler', 'lawyered up real fast for an innocent guy'], ['kev', 'leave town. nobody wants you here'], ['eli', 'leave him alone. all of you.'], ['gwen', 'Please, everyone. This isn’t helping Diane.']] },
+    { id: 'c_book', by: 'caleb', t: '2016-04-12 18:30', img: 'cvBook', text: 'some books you don’t finish. you just sit with them.', likes: 204, cm: [['juni', 'you’ve been on page 40 since i met you'], ['caleb', 'it’s a really good page'], ['juni', 'nerd']] },
+    { id: 'c_owls', by: 'caleb', t: '2016-01-20 00:06', text: 'i ranked every owl in new hampshire. this is what i do at night now. saw-whet is number one and i won’t be taking questions', likes: 131, cm: [['juni', 'i have questions'], ['priya', 'please don’t encourage him'], ['kev', 'bro what HAPPENED to you']] },
+    { id: 'c_type', by: 'caleb', t: '2015-11-03 21:14', img: 'cvType', text: 'took down a lot of old stuff. that wasn’t me.', likes: 96, cm: [['kev', 'it was literally you'], ['bex', 'rip the old page. somebody should’ve saved it'], ['juni', 'there’s no paper in the typewriter']] },
 
     /* --- Richard / Lakeshore / Hank --- */
     { id: 'r_tonight', by: 'richard', t: '2017-10-14 19:30', text: 'Carol and I will light a lantern for the Hale family tonight. Wren Hollow takes care of its own.', likes: 380 },

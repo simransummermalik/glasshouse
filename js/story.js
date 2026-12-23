@@ -269,9 +269,16 @@
   ];
 
   /* ---------- endings ----------
-     p: the last lines. film: the photo behind each one, and the sound of the place ("photo|sound"), in the same order. */
+     p: the last lines.
+     film: what's behind each one, in the same order: "clip|sound of the place|sound@sentence+ms, ...". sentence 0 is before any words are up. */
+  S.heard = {   // things people say in the clips
+    v_look: '“You look terrible.”', v_shut: '“Shut it off! Shut the truck off!”', v_five: '“…Yeah. We’ve got another one.”', v_rolls: '“Could I just… take the rolls out first?”',
+    v_unit4: '“Unit Four, County. … Unit Four, what’s your location? … Dana?”', v_kim: '“I believe you. I’m going out there now.”', v_goingto: '“I was going to. I was going to say something. I was going to.”',
+    v_911: '“911, what’s the address of your emergency? … Sir… how many people are outside your house?”', v_sleep: '“Honey. Have you been sleeping at all?”', v_land: '“Hello? It’s the landlord. I’m coming in.”',
+    v_night: '“Goodnight, baby.”', v_sam: '“Sam? … Sammy?”', v_hello: '“Hello? … Juni? Oh my God. Oh, baby. Baby.”', v_thanks: '“I just want to thank everybody for coming out so early.”', v_first: '“Go on, honey. You light the first one.”',
+  };
   S.endings = {
-    daylight: { t: 'Daylight', scene: 'twoLanterns', pic: ['ju_sky', 'Sent from Juni', 'look. daylight.'], sec: 's_daylight', film: ['laundromat|a_laundry', 'siteLights|a_site', 'quarryFence|a_woods', 'quarryDawn|a_woods', 'tomasDog|a_birds', 'patrolNight|a_idle', 'j_pie|a_room', 'snowDock|a_lake'], p: (c) => [
+    daylight: { t: 'Daylight', scene: 'twoLanterns', pic: ['ju_sky', 'Sent from Juni', 'look. daylight.'], sec: 's_daylight', film: () => ['washers|a_laundry|v_look@3+300', 'digger|a_site|s_ebackup@0,s_ewhoop@2+300,v_shut@2+2600', 'quarryrain|a_erain|s_ewinch@1', 'mist|a_equarry|v_five@2', 'candles|a_echurch', 'cruiser|a_ecabin|s_edrawer@1', 'rolls|a_ebakery|v_rolls@2', 'iceshore||s_eshopbell@1'], p: (c) => [
       'She’s thinner. She cut her hair herself and she smells like dryer sheets. She says, “You look terrible,” and then neither of you says anything for a while.',
       '6:51 AM. The first truck is backing up to the edge of the Ashby Quarry when two State Police cruisers cut it off. Hank Dorsey is still holding his coffee.',
       'They bring Tomas up at four in the afternoon. The bicycle is still under him. Lucia stands at the fence the whole time and won’t let anybody hold an umbrella over her.',
@@ -281,7 +288,7 @@
       'Gwen Marsh is arrested behind her own counter. She asks if she can take the rolls out first.',
       'The bakery opens again in the spring. When your mother walks in, everybody stops talking. They go on not talking until she leaves. Nobody in Wren Hollow ever says a word to your family again.',
     ] },
-    firstlight: { t: 'First Light', scene: 'quarryDawn', film: ['patrolNight|a_lake', 'siteLights|a_site', 'quarryFence|a_woods', 'candles|a_room', 'emptyRoad|a_woods', 'delancey|a_city', 'quarryDawn|a_woods'], p: (c) => [
+    firstlight: { t: 'First Light', scene: 'quarryDawn', film: (c) => [c.quinn ? 'highway|a_ecabin' : 'cruiser|a_lake|v_unit4@0+700', 'digger|a_site', 'quarryrain|a_erain|s_ewinch@2', 'candle|a_echurch', 'rainroad|a_ecarrain' + (c.statement ? '|v_goingto@2' : ''), 'citylights|a_erainglass', c.quinn ? 'yard|a_room|s_ewedge@1' : 'mist|a_equarry|v_kim@2'], p: (c) => [
       c.quinn ? 'He put his hands in his pockets when he saw the camera, and he walked back to his truck. That was all it took. Somebody watching.' : 'They find Deputy Kim’s cruiser first. The lake gives Deputy Kim back nine days later.',
       c.quinn ? 'It isn’t enough to print, not yet. It’s enough to stop the trucks.' : 'That’s what it took. Not Tomas, not Juni, not the file you sent. One of their own had to go in the water before the State Police would drive up that road.',
       'It’s three weeks before there’s a warrant for the quarry. The bicycle comes up first.',
@@ -290,7 +297,7 @@
       'Nobody remembers sending you anything that night. You kept a picture of it. They say it’s easy to fake a picture.',
       c.quinn ? 'Juni still sleeps with a chair against the door.' : 'You still have the email. “I believe you. I’m going out there now.” You read it most nights.',
     ] },
-    wildfire: { t: 'Wildfire', scene: 'release', film: ['patrolNight|a_idle', 'candles|a_woods', 'concrete|a_site', 'resort|a_birds', 'release|a_fire', 'delancey|a_city'], p: () => [
+    wildfire: { t: 'Wildfire', scene: 'release', film: () => ['highway|a_ecabin|v_911@0+600', 'candle|a_room|s_ecallout@2', 'digger|a_epour', 'factory|a_room|s_edrill@1', 'carfire|a_efire|s_ecrowd@0', 'citylights|a_erainglass'], p: () => [
       'It takes nineteen minutes for the first police car to get to Shore Road.',
       'Caleb Voss was nineteen. The deputy’s number was still on his screen.',
       'The pour goes ahead at seven. There’s nobody at the quarry to see it. Everybody’s on Shore Road, filming.',
@@ -298,7 +305,7 @@
       'Nobody is ever charged for what happened at the house. There were too many of them.',
       'You’ve read every comment. You’re trying to find the one that did it. You already know whose post it was under.',
     ] },
-    still: { t: 'Still Water', scene: 'concrete', post: ['sam', 'Sam Hale', 'October 14, 2018 at 11:30 PM', 'you didn’t look hard enough.', 'Who is doing this. Please. Please stop.'], film: ['concrete|a_site', 'laundromat|a_laundry', 'busStop|a_city', 'bridgeCity|a_city', 'porchLight|a_woods', 'delancey|a_room'], p: (c) => [
+    still: { t: 'Still Water', scene: 'concrete', post: ['sam', 'Sam Hale', 'October 14, 2018 at 11:30 PM', 'you didn’t look hard enough.', 'Who is doing this. Please. Please stop.'], film: () => ['digger|a_epour', 'washers|a_laundry', 'nightbus|a_ebus', 'river|a_eriver', 'yard|a_room|v_sleep@1', 'citylights|a_room|s_eunlock@0+500,v_land@1'], p: (c) => [
       'The trucks start pouring at 6:10, fifty minutes early.',
       'The man who owns the Lucky Star tells the police he’s never had a night girl. He looks at the floor when he says it.',
       'You look her up from the library. You look her up on a stranger’s phone. No results. You start to say her name out loud a lot.',
@@ -306,7 +313,9 @@
       'Your mother asks you, very gently, if you’ve been sleeping.',
       'In the spring your landlord lets himself in. The computer is on. The wall is covered in string. There’s nobody there.',
     ] },
-    baby: { t: 'Goodnight, Baby', scene: 'laundromat', film: ['laundromat|a_laundry', 'quarryDawn|a_woods', 'halcott|a_city', 'porchLight|a_woods'], filmDoor: ['delancey|a_city', 'quarryDawn|a_woods', 'porchLight|a_woods', 'snowDock|a_lake'], p: (c) => (c.door ? [
+    baby: { t: 'Goodnight, Baby', scene: 'laundromat', film: (c) => (c.door
+      ? ['hall|a_room|s_knock8@2,s_ecreak@3,v_sam@3+1900', 'mist|a_equarry', 'yard|a_room|v_hello@2+600', 'iceshore|a_eice']
+      : ['washers||s_edryerstop@0,stop@0+5100', 'mist|a_equarry', 'wetstreet|a_city', 'yardout|a_room|v_night@2+900']), p: (c) => (c.door ? [
       'Juni gets to your building at 5:49. She knocks eight times. It’s already open.',
       'They stop the trucks. They find Tomas. Everybody says you did it. Everybody says you’d be proud.',
       'She has to be the one to call home. Your mother hasn’t heard her voice in a year. She’s so happy, for almost a minute.',
@@ -317,7 +326,7 @@
       'You’re the only one who knows she was ten minutes away. That somebody asked you where, and you told them.',
       'You never tell your mother. She thinks she lost her once.',
     ]) },
-    home: { t: 'One of Ours', scene: 'resort', film: ['siteLights|a_site', 'porchLight|a_woods', 'windowBoxes|a_birds', 'delancey|a_city', '|a_room', 'lakeLanterns|a_lake'], p: () => [
+    home: { t: 'One of Ours', scene: 'resort', film: () => ['digger|a_birds|v_thanks@1', 'yard|a_room', 'flowers|a_ehum', 'wetstreet|a_city|s_email@1', '|a_room|s_epaint@2', 'lanterns|a_fest|v_first@2,s_ematch@2+3600'], p: () => [
       'They sealed the Ashby Quarry at 9:20 that morning. There were donuts.',
       'Juni has her old room. She sleeps with the light on. Nobody has ever asked her where she was.',
       'Your mother hums when she does the dishes. She’d stopped doing that.',

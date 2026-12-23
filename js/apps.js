@@ -665,9 +665,17 @@
     },
     caleb: (c) => {
       const party = { when: 'Aug 2, 2015 · 12:52 AM', text: 'dad’s out of town. who’s driving lol', img: 'caleb_party', cm: [['bex.atwood', 'NOT you'], ['kev_on_the_water', 'legend']] };
-      if (c === 0) { E.view('dr:caleb0', () => { E.addEv('ev_caleb_party'); E.clue('caleb', 'lakehouse', 'aug2'); }); return arcGh('caleb', { nb: '1,240', bio: 'senior year. lake. that’s it.', posts: [party, { when: 'Jul 29, 2015', text: 'summer’s almost over and i haven’t done a single thing' }] }); }
-      if (c === 1) { E.view('dr:caleb1', () => { E.addEv('ev_caleb_party'); E.addEv('ev_caleb_sorry'); E.clue('caleb', 'aug2', 'lakehouse'); }); return arcGh('caleb', { nb: '1,240', bio: 'senior year. lake. that’s it.', posts: [{ when: 'Aug 2, 2015 · 1:41 AM · just now', text: 'worst night of my life. i’m sorry. i’m so sorry.' }, party] }); }
-      return arcGh('caleb', { nb: '88', bio: '', posts: [{ when: 'Oct 20, 2016', text: 'I didn’t hurt Juni.' }] });
+      const old = [
+        { when: 'Jul 29, 2015', text: 'summer’s almost over and i haven’t done a single thing' },
+        { when: 'Jul 18, 2015', text: 'lake girl', img: 'cvLake', cm: [['kaylee.marsden', 'who is THAT'], ['jess_rowe', 'um. that’s not me'], ['maddie.b', 'caleb you told me that was OUR spot'], ['bex.atwood', 'omg. all three of you??']] },
+        { when: 'Jul 4, 2015', text: 'dad’s lake. dad’s beer. dad’s not here', img: 'cvBeers', cm: [['kev_on_the_water', 'omw'], ['maddie.b', 'save me a seat this time']] },
+        { when: 'Jun 27, 2015', text: 'relax. it’s parked', img: 'cvWheel', cm: [['kev_on_the_water', 'it was NOT parked'], ['bex.atwood', 'one day this isn’t going to be funny']] },
+        { when: 'Jun 12, 2015', text: 'junior year. done. did not finish one single book', cm: [['kev_on_the_water', 'king']] },
+        { when: 'May 16, 2015', text: 'came with kaylee. danced with everybody', img: 'cvProm', cm: [['kaylee.marsden', 'delete this'], ['jess_rowe', 'best night ever'], ['kaylee.marsden', 'jess i swear to god']] },
+      ];
+      if (c === 0) { E.view('dr:caleb0', () => { E.addEv('ev_caleb_party'); E.clue('caleb', 'lakehouse', 'aug2'); UI().think('Juni never told me about this guy.'); }); return arcGh('caleb', { nb: '1,240', bio: 'senior year. lake. that’s it.', posts: [party, ...old] }); }
+      if (c === 1) { E.view('dr:caleb1', () => { E.addEv('ev_caleb_party'); E.addEv('ev_caleb_sorry'); E.clue('caleb', 'aug2', 'lakehouse'); }); return arcGh('caleb', { nb: '1,240', bio: 'senior year. lake. that’s it.', posts: [{ when: 'Aug 2, 2015 · 1:41 AM · just now', text: 'worst night of my life. i’m sorry. i’m so sorry.' }, party, ...old] }); }
+      return arcGh('caleb', { nb: '88', bio: 'piano. paper. page 40.', posts: [{ when: 'Oct 20, 2016', text: 'I didn’t hurt Juni.' }, { when: 'Apr 12, 2016', text: 'some books you don’t finish. you just sit with them.', img: 'cvBook' }, { when: 'Jan 20, 2016', text: 'i ranked every owl in new hampshire. this is what i do at night now. saw-whet is number one and i won’t be taking questions' }, { when: 'Nov 3, 2015', text: 'took down a lot of old stuff. that wasn’t me.', img: 'cvType' }] });
     },
     eli: (c) => {
       const old = [{ when: 'Oct 13, 2016', text: 'fixed the old girl’s engine just in time for lantern night.', img: 'halfmoon' }, { when: 'Jul 4, 2016', text: 'best seats in town', img: 'fireworks' }];

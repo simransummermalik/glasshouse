@@ -20,6 +20,7 @@
       until: (fn) => (c.off ? Promise.resolve() : new Promise((r) => { q.add(r); fn(r); })),
       skip: () => { if (c.off) return; c.off = true; [...q].forEach((f) => f()); c.hush(); },
       fx: (n, v, o) => { const h = c.off ? null : snd.fx(n, v, o); if (h) sounds.push(h); return h; },
+      vo: (n, v = 1) => { const h = c.off || !snd.isOn() ? null : snd.play(n, { vol: v, bus: snd.bus().voBus }); if (h) sounds.push(h); return h; },
       hush: (ms = 120) => sounds.splice(0).forEach((h) => h.stop(ms)),
       say: async (text) => { const p = c.$('.sx-t'); if (!p || c.off) return; p.classList.remove('in'); await c.wait(p.textContent ? 300 : 0); p.textContent = text || ''; if (text) { void p.offsetWidth; p.classList.add('in'); } },
     };
@@ -293,30 +294,52 @@
      One photo and one sentence at a time. Click or press space to move on. under() runs in the dark, before it lifts. */
   const sentences = (t) => t.match(/[^.!?]+[.!?]+[”’"]?\s*|[^.!?]+$/g) || [t];
   async function film(D, en, under) {
-    const lines = D.p(en.c), shots = en.c.door && D.filmDoor ? D.filmDoor : D.film;
-    const c = stage('sx-film', '<div class="fm-p"></div><div class="fm-v"></div><div class="fm-t"></div>'), P = c.$('.fm-p'), T = c.$('.fm-t');
+    const lines = D.p(en.c), shots = D.film(en.c).map((s) => { const [v, bed, cues] = s.split('|'); return { v, bed, cues: (cues || '').split(',').filter(Boolean).map((q) => { const m = q.match(/^(\w+)@(\d+)(?:\+(\d+))?$/); return { n: m[1], k: +m[2], ms: +(m[3] || 0) }; }) }; });
+    const c = stage('sx-film', '<div class="fm-p"></div><div class="fm-v"></div><div class="fm-t"></div><div class="fm-h"></div>'), P = c.$('.fm-p'), T = c.$('.fm-t'), H = c.$('.fm-h');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, vids = {};
     let next = null, rush = false;
     const on = () => { rush = true; if (next) next(); };
     const key = (e) => { if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); on(); } };
     addEventListener('keydown', key); c.el.addEventListener('click', (e) => { if (!e.target.closest('.sx-skip')) on(); });
     c.leave = () => removeEventListener('keydown', key);
     const hold = (ms) => c.until((r) => { const t = setTimeout(r, ms); next = () => { clearTimeout(t); r(); }; }).then(() => { next = null; });
-    shots.forEach((s) => { const k = s.split('|')[0]; if (k) { const i = new Image(); i.src = 'img/' + k + '.jpg'; } });
+    /* a clip, with its first frame behind it in case it can't play */
+    const vid = (k) => {
+      if (!k || vids[k]) return vids[k];
+      const p = 'img/film/' + k, i = new Image(); i.src = p + '.jpg'; i.alt = '';
+      if (calm) return (vids[k] = i);
+      const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.poster = p + '.jpg'; v.src = p + '.mp4';
+      v.onerror = () => { vids[k] = i; if (v.parentNode) v.replaceWith(i); };
+      return (vids[k] = v);
+    };
+    shots.forEach((s) => { if (s.bed) snd.load(s.bed); s.cues.forEach((q) => snd.load(q.n)); });
+    vid(shots[0].v);
+    /* sounds and voices go off with the sentence they belong to. what's said is written underneath */
+    let talk = 0, ht = 0, gen = 0;
+    const cue = (s, k) => s.cues.filter((q) => q.k === k).forEach(async (q) => {
+      const g = gen; if (q.ms) await c.wait(q.ms); if (c.off || g !== gen) return;
+      const said = GH.S.heard[q.n], d = (snd.AUD[q.n] || { d: 0 }).d * 1000;
+      if (q.n === 'stop') { const v = last && last.querySelector('video'); if (v) v.pause(); return; }
+      c.vo(q.n, said ? 1 : 0.85); talk = Math.max(talk, performance.now() + d);
+      if (!said) return;
+      clearTimeout(ht); H.textContent = said; H.classList.add('in'); ht = setTimeout(() => H.classList.remove('in'), d + 500);
+    });
     let last = null, n = 0;
     const show = (name, cls = '') => {
-      const old = last; last = document.createElement('div'); last.className = 'fm-i ' + cls + (n++ % 2 ? ' b' : ''); last.innerHTML = name ? art.scene(name) : '';
+      const old = last; last = document.createElement('div'); last.className = 'fm-i ' + cls + (n++ % 2 ? ' b' : ''); if (typeof name === 'string') last.innerHTML = name ? art.scene(name) : ''; else if (name) { last.appendChild(name); if (name.play) { name.currentTime = 0; name.play().catch(() => {}); } }
       P.appendChild(last); void last.offsetWidth; last.classList.add('in'); if (old) { old.classList.add('out'); setTimeout(() => old.remove(), 2200); }
     };
     snd.room(0); await c.wait(1100);
     for (let i = 0; i < lines.length && !c.off; i++) {
       if (!lines[i]) continue;
-      const [ph, bed] = shots[i].split('|');
-      show(ph); if (!c.off) snd.bed('place', bed || null, 0.42, 1800);
+      const s = shots[i], nx = shots.find((x, j) => j > i && lines[j]);
+      gen++; talk = 0; show(vid(s.v) || ''); if (!c.off) snd.bed('place', s.bed || null, 0.6, 1800);
+      if (nx) vid(nx.v); cue(s, 0);
       await hold(1500); rush = false;
       const S = sentences(lines[i]); T.innerHTML = `<p>${S.map((x) => `<span>${esc(x)}</span>`).join('')}</p>`; const spans = [...T.querySelectorAll('span')];
-      for (let k = 0; k < spans.length && !c.off; k++) { void spans[k].offsetWidth; spans[k].classList.add('in'); if (k < spans.length - 1 && !rush) await hold(900 + S[k].length * 46); }
-      await c.wait(250); rush = false; await hold(2600 + S[S.length - 1].length * 48);
-      T.firstChild.classList.add('out'); await c.wait(620); T.innerHTML = '';
+      for (let k = 0; k < spans.length && !c.off; k++) { void spans[k].offsetWidth; spans[k].classList.add('in'); cue(s, k + 1); if (k < spans.length - 1 && !rush) await hold(900 + S[k].length * 46); }
+      await c.wait(250); rush = false; await hold(Math.max(2600 + S[S.length - 1].length * 48, talk - performance.now() + 900));
+      T.firstChild.classList.add('out'); gen++; clearTimeout(ht); H.classList.remove('in'); c.hush(900); await c.wait(620); T.innerHTML = '';
     }
     if (D.pic && !c.off) {
       show(D.pic[0], 'lit'); GH.sfx.msg(); snd.bed('place', 'a_birds', 0.5, 2500); await hold(2400);

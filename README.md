@@ -88,6 +88,7 @@ What you find out along the way:
 - **Priya** was screaming at Juni at 10:44, and has lied about it for fourteen episodes
 - **Mr. Lowe** says he was at the boathouse at eleven. He's on stage in the Gazette at 11:31
 - **The truck** in Night Swim has the same plate as Hank's "deer" truck
+- **Caleb's page** starts in November 2015: piano, poetry, and a book he never gets past page 40 of. The one before that is in Driftback: beer, the lake, three girls who all think it's them, and a bottle open behind a steering wheel. He became a different person right after August 2
 - **Caleb** changes his story every time you show him something, then types "you can't even see the bike in that." He takes it back after about half a minute, so print it
 - **The voicemail** has two sounds hidden in it. The low one is Hank on the phone. The high one is a police radio, saying the same words the scanner posted at 11:48
 - **Her missing poster** was made five and a half hours before she went missing
@@ -115,7 +116,7 @@ When you press Send, the phone rings before it goes. It's Richard Voss, and he's
 - **One of Ours:** you told Richard okay. Everybody gets what they want, until next August.
 - **Goodnight, Baby:** you told "Mom" where Juni works, or you opened the door to the wrong person.
 
-Then the last lines play like a film, one photo at a time (click or press space to move on), and the lamp comes up on whatever is left of your wall. You can drag around it and look closely at anything on it.
+Then the last lines play like a film, one real video clip at a time (click or press space to move on). Each place has its own sound, and sometimes you overhear somebody. After that the lamp comes up on whatever is left of your wall. You can drag around it and look closely at anything on it.
 
 After any ending you can go back to 4:30 AM and choose again.
 
@@ -145,6 +146,7 @@ js/audio.js         list of recordings, with lengths and word timings
 js/photos.js        photo sizes
 js/credits.js       photo and sound credits, shown in the game
 img/                photos, the camcorder tape (tape.mp4) and the dream (dream.mp4)
+img/film/           the video clips in the endings, and a still of each one
 audio/              recordings, used when the game is on a website
 audio/local/        the same recordings, used when you open the file directly
 ```
@@ -164,5 +166,7 @@ Photos are public domain or Creative Commons, and several are composites made fo
 Juni and the townspeople are models from public domain stock photos. None of them have anything to do with the story. Characters who do something bad don't have a face in the game, on purpose.
 
 The camcorder tape is made from two real lantern festival videos on Wikimedia Commons, by Mike Griffiths and ContributorQ (CC BY 3.0).
+
+The clips in the endings are real footage from Wikimedia Commons. Everybody who filmed them is listed in `js/credits.js`.
 
 The map is built from [OpenStreetMap](https://www.openstreetmap.org/copyright) data (© OpenStreetMap contributors, ODbL) and public domain USGS aerial photos, flipped and renamed so it isn't a real town.
