@@ -103,8 +103,8 @@
     if (!n) { n = document.createElement('div'); n.id = 'todo'; $('#root').appendChild(n); }
     n.hidden = !todoOn || !shellOn;
     if (n.hidden) return;
-    const h = E.objectives().map((o) => { const c = st().hints[o.i] || 0; return `<li class="${o.ok ? 'ok' : ''}">${esc(o.t)}${!o.ok && c ? `<ol>${o.hints.slice(0, c).map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}${!o.ok && c < o.hints.length ? `<button data-act="hint" data-arg="${o.i}">${c ? 'another hint' : 'hint'}</button>` : ''}</li>`; }).join('');
-    const html = `<button class="td-x" data-act="todo" aria-label="Close">${ic('close')}</button><ul>${h || '<li>Nothing right now. Have a look around.</li>'}</ul>`;
+    const h = E.objectives().map((o) => { const c = st().hints[o.key] || 0; return `<li class="${o.ok ? 'ok' : ''}">${esc(o.t)}${o.up ? `<b class="td-up">${E.wallText(o)}. Look up.</b>` : ''}${!o.ok && c ? `<ol>${o.hints.slice(0, c).map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}${!o.ok && c < o.hints.length ? `<button data-act="hint" data-arg="${o.key}">${c ? 'another hint' : 'hint'}</button>` : ''}</li>`; }).join('');
+    const html = `<button class="td-x" data-act="todo" aria-label="Close">${ic('close')}</button><ul>${h || '<li>Nothing right now.</li>'}</ul>`;
     if (n._h !== html) { n.innerHTML = html; n._h = html; }
   }
   function saveScroll() {
@@ -171,7 +171,7 @@
   /* taskbar */
   const pourIn = () => { const m = 1860 - st().clock; return `Pour in ${m >= 60 ? Math.floor(m / 60) + ' h ' : ''}${m % 60} min`; };
   function topHtml() {
-    const obs = E.objectives(), ob = obs.length === 1 ? obs[0].t : obs.length ? `${obs.length} things I don’t understand` : '';
+    const cur = E.currentObj(), ob = !cur ? '' : cur.up ? E.wallText(cur) : cur.t;
     const now = E.now(), d = new Date(now);
     return `<button class="tb-ob ${ob ? '' : 'none'}" data-act="todo" title="To do"><span class="tb-k">${ic(ob ? 'pin' : 'check')}</span><span class="tb-ot">${ob ? esc(ob) : 'Nothing on the list'}</span></button>
       <div class="tb-r"><button class="tb-i" data-act="sound" aria-label="Sound">${ic(st().sound ? 'sound' : 'mute')}</button><span class="tb-i hide-s">${ic('wifi')}</span><span class="tb-clock"><b>${E.fmtClock(now)}</b><span>${st().ch === 6 && st().clock < 1860 ? pourIn() : `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`}</span></span><button class="tb-i only-s" data-act="pause" aria-label="Menu">${ic('more')}</button></div>`;
@@ -180,7 +180,7 @@
     const app = st().app;
     const b = { gh: E.unreadTotal(), mail: E.mailUnread() };
     const it = (k, n, on, cls, bd) => `<button class="dk ${cls} ${on ? 'on' : ''}" data-act="open" data-arg="${k === 'web' ? lastWeb : k}" aria-label="${n}" title="${n}"><span class="dk-i">${art.appIcon(k)}</span>${bd ? `<b class="bdg">${bd > 99 ? '99+' : bd}</b>` : ''}</button>`;
-    return `<button class="dk dk-s" data-act="pause" aria-label="Menu" title="Menu"><i></i></button>${it('web', 'Browser', !!WEB[app], 'dk-w', 0)}${APPS.filter(([k]) => k !== 'wave' || E.has('reel_open')).map(([k, n]) => it(k, n, k === app, WEB[k] ? 'dk-m' : '', b[k])).join('')}<button class="dk dk-wall${WALL().news() ? ' hot' : ''}" data-act="wall"${st().clock > 3000 ? ' hidden' : ''} title="Look up at the wall" aria-label="Look up at the wall"><span class="dk-i">${art.appIcon('wall')}</span><span class="dk-l">Look up</span>${WALL().news() ? `<b class="bdg">${WALL().news()}</b>` : ''}</button>`;
+    return `<button class="dk dk-s" data-act="pause" aria-label="Menu" title="Menu"><i></i></button>${it('web', 'Browser', !!WEB[app], 'dk-w', 0)}${APPS.filter(([k]) => k !== 'wave' || E.has('reel_open')).map(([k, n]) => it(k, n, k === app, WEB[k] ? 'dk-m' : '', b[k])).join('')}<button class="dk dk-wall${WALL().news() || (E.currentObj() || {}).up ? ' hot' : ''}" data-act="wall"${st().clock > 3000 ? ' hidden' : ''} title="Look up at the wall" aria-label="Look up at the wall"><span class="dk-i">${art.appIcon('wall')}</span><span class="dk-l">Look up</span>${WALL().news() ? `<b class="bdg">${WALL().news()}</b>` : ''}</button>`;
   }
 
   /* ---------------- navigation ---------------- */
@@ -321,11 +321,11 @@
   /* ---------------- title ---------------- */
   function title() {
     shellOn = false; todoOn = false;
-    WALL().down(); snd.place(null); snd.stopClip();
+    unfin(); WALL().down(); snd.place(null); snd.stopClip();
     $('#shell').hidden = true;
     const has = E.hasSave();
     const found = E.endingsFound();
-    over(`<div class="ti"><header class="ti-bar"><div><b>glasshouse</b><span>Sign Up</span></div></header><div class="ti-m"><div class="ti-l"><h1>See what your neighbors are up to.</h1><div class="ti-p">${art.scene('lakeLanterns')}</div><p class="ti-c">Lantern Night, Wren Hollow NH. Photo: Juni Hale</p></div><div class="ti-r"><div class="ti-box"><div class="ti-u">${art.avatar({ img: 'sam' }, 72)}<span><b>Sam Hale</b><small>${has ? 'Last active tonight' : 'Last login: October 2016'}</small></span></div>${has ? `<button class="btn pri wide" data-act="tcont">Continue as Sam</button><button class="btn wide ${A.ui.newConfirm ? 'warn' : ''}" data-act="tnew">${A.ui.newConfirm ? 'Sure? This erases your saved night.' : 'Start over'}</button>` : `<button class="btn pri wide" data-act="tnew">Continue as Sam</button>`}<button class="ti-sn" data-act="fs"><i class="mi-c${UI.fs ? ' on' : ''}">${UI.fs ? ic('check') : ''}</i>Full screen (best way to play)</button><button class="ti-sn" data-act="sound">${ic(st().sound ? 'sound' : 'mute')}Sound is ${st().sound ? 'on' : 'off'}</button></div>${found.length ? `<div class="ti-box ti-e"><b>Endings found (${found.length} of ${Object.keys(S.endings).length})</b>${found.map((id) => `<span>${esc(S.endings[id].t)}</span>`).join('')}</div>` : ''}<div class="ti-n"><b>About this game.</b> A mystery for one player. A year ago your sister disappeared from a dock on Lake Ashby. Tonight her account posted. You can go anywhere and talk to anyone, in any order, and nobody will tell you what anything means. Takes about two hours. Saves as you go. Wear headphones, there are things you can only hear.<br><br>Deals with grief, a missing person, death, stalking, being watched, someone impersonating family, and mob violence. Nothing graphic, but it is meant to upset you. Everyone in it is made up.</div></div></div><footer class="ti-f"><span>English (US)</span> <a data-act="credits">Photo credits</a> <span>Privacy</span> <span>Terms</span> <span>Glasshouse © 2017</span></footer></div>`, 'ov-ti');
+    over(`<div class="ti"><header class="ti-bar"><div><b>glasshouse</b><span>Sign Up</span></div></header><div class="ti-m"><div class="ti-l"><h1>See what your neighbors are up to.</h1><div class="ti-p">${art.scene('lakeLanterns')}</div><p class="ti-c">Lantern Night, Wren Hollow NH. Photo: Juni Hale</p></div><div class="ti-r"><div class="ti-box"><div class="ti-u">${art.avatar({ img: 'sam' }, 72)}<span><b>Sam Hale</b><small>${has ? 'Last active tonight' : 'Last login: October 2016'}</small></span></div>${has ? `<button class="btn pri wide" data-act="tcont">Continue as Sam</button><button class="btn wide ${A.ui.newConfirm ? 'warn' : ''}" data-act="tnew">${A.ui.newConfirm ? 'Sure? This erases your saved night.' : 'Start over'}</button>` : `<button class="btn pri wide" data-act="tnew">Continue as Sam</button>`}<button class="ti-sn" data-act="fs"><i class="mi-c${UI.fs ? ' on' : ''}">${UI.fs ? ic('check') : ''}</i>Full screen (best way to play)</button><button class="ti-sn" data-act="sound">${ic(st().sound ? 'sound' : 'mute')}Sound is ${st().sound ? 'on' : 'off'}</button></div>${found.length ? `<div class="ti-box ti-e"><b>Endings found (${found.length} of ${Object.keys(S.endings).length})</b>${found.map((id) => `<span>${esc(S.endings[id].t)}</span>`).join('')}</div>` : ''}<div class="ti-n"><b>About this game.</b> A mystery for one player. A year ago your sister disappeared from a dock on Lake Ashby. Tonight her account posted. Nobody will tell you what anything means. Takes about two hours. Saves as you go. Wear headphones, there are things you can only hear.<br><br>Deals with grief, a missing person, death, stalking, being watched, someone impersonating family, and mob violence. Nothing graphic, but it is meant to upset you. Everyone in it is made up.</div></div></div><footer class="ti-f"><span>English (US)</span> <a data-act="credits">Photo credits</a> <span>Privacy</span> <span>Terms</span> <span>Glasshouse © 2017</span></footer></div>`, 'ov-ti');
   }
   UI.fs = matchMedia('(hover: hover) and (min-width: 900px)').matches;
   const goFs = () => { if (UI.fs && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); };
@@ -445,20 +445,30 @@
       en.called = 1; E.settle();
       snd.bed('place', null, 0, 2500); E.save();
     }
-    WALL().down();
     snd.music(en.id === 'still' || en.id === 'wildfire' ? 'tense' : en.id === 'baby' ? 'theme' : 'warm', 1, 2500);
-    const D = S.endings[en.id];
-    const ps = D.p(en.c).filter(Boolean);
-    const found = E.endingsFound();
-    const nSec = Object.keys(st().sec).length, nSecAll = Object.keys(S.secrets).length;
-    const nEv = Object.keys(st().ev).length, nEvAll = Object.keys(GH.W.ev).length;
-    const nDed = Object.keys(st().solved).length;
-    const stats = `<div class="en-st"><div><b>${E.fmtClock(E.parse(en.at))}</b><span>Case sent</span></div><div><b>${nDed}/${Object.keys(GH.W.ties).length}</b><span>Connections</span></div><div><b>${nEv}/${nEvAll}</b><span>Evidence</span></div><div><b>${nSec}/${nSecAll}</b><span>Secrets</span></div></div>`;
-    const ends = `<div class="en-e"><h3>Endings</h3><ul>${Object.keys(S.endings).map((id) => `<li class="${found.includes(id) ? 'got' : ''} ${id === en.id ? 'now' : ''}">${found.includes(id) ? esc(S.endings[id].t) : '???'}</li>`).join('')}</ul></div>`;
-    const secs = `<div class="en-e"><h3>Secrets</h3><ul class="sec">${Object.keys(S.secrets).map((id) => `<li class="${st().sec[id] ? 'got' : ''}" title="${st().sec[id] ? esc(S.secrets[id][1]) : ''}">${st().sec[id] ? esc(S.secrets[id][0]) : '???'}</li>`).join('')}</ul></div>`;
-    over(`<div class="en"><div class="en-art">${art.scene(D.scene)}</div><div class="en-sc"><div class="en-in"><small>Ending ${Object.keys(S.endings).indexOf(en.id) + 1} of ${Object.keys(S.endings).length}</small><h1>${esc(D.t)}</h1>${ps.map((p, i) => `<p class="en-p" style="--d:${i}">${esc(p)}</p>`).join('')}${D.post ? `<div class="en-post" style="--d:${ps.length}"><div class="ep-h">${art.avatar({ img: D.post[0] }, 40)}<span><b>${esc(D.post[1])}</b><small>${esc(D.post[2])}</small></span></div><p>${esc(D.post[3])}</p><div class="ep-c">${art.avatar({ img: 'diane' }, 28)}<span><b>Diane Hale</b> ${esc(D.post[4])}</span></div></div>` : ''}${D.pic ? `<figure class="en-ph" style="--d:${ps.length}">${art.scene(D.pic[0])}<figcaption><b>${esc(D.pic[2])}</b><span>${esc(D.pic[1])}</span></figcaption></figure>` : ''}<div class="en-x" style="--d:${ps.length + (D.pic ? 1.5 : D.post ? 2.5 : 0)}">${stats}${ends}${secs}<div class="en-a">${st().cp ? `<button class="btn pri" data-act="retry">Go back to 4:30 AM and choose again</button>` : ''}<button class="btn" data-act="totitle">Title screen</button></div><p class="fine">Thank you for looking hard enough.</p></div></div></div></div>`, 'ov-en');
-    GH.sfx.chapter();
+    if (en.shown || (E.speed && E.speed < 0.5)) return finale(en);
+    if (UI.playing) return;
+    UI.playing = 1;
+    await GH.SC.film(S.endings[en.id], en, () => { if (st().ending !== en) return; en.shown = 1; E.save(); finale(en); });
+    UI.playing = 0;
   };
+  /* You step back, and there's everything you did. No page, just the wall and a strip of tape. */
+  function finale(en) {
+    unfin(); WALL().down(); todoOn = false;
+    const o = $('#over'); o.classList.remove('in'); o.hidden = true; o.innerHTML = '';
+    WALL().finale(en); snd.room(en.id === 'home' ? 0 : 0.8); if (en.id === 'daylight' || en.id === 'home') snd.bed('dawn', 'a_birds', 0.6, 4000);
+    const found = E.endingsFound(), ids = Object.keys(S.endings), f = document.createElement('div');
+    f.id = 'fin'; f.className = 'en en-' + en.id;
+    const pol = (id, i) => { const g = found.includes(id) || id === en.id; return `<div class="po${g ? ' got' : ''}${id === en.id ? ' now' : ''}" style="--r:${(art.hash(id) % 9) - 4}deg;--i:${i}">${g ? art.scene(S.endings[id].scene) : '<i></i>'}<span>${g ? esc(S.endings[id].t) : ''}</span></div>`; };
+    f.innerHTML = `<h1><span>${esc(S.endings[en.id].t)}</span></h1><div class="fn-p">${ids.map(pol).join('')}</div><div class="fn-a">${st().cp ? '<button data-act="retry">Go back to 4:30 AM</button>' : ''}<button data-act="found">What I found</button><button data-act="totitle">Title screen</button></div><p>Thank you for looking hard enough.</p>`;
+    $('#root').appendChild(f);
+    if (E.speed && E.speed < 0.5) f.classList.add('in'); else { setTimeout(() => f.classList.add('in'), 9000); f.classList.add('slow'); }
+  }
+  function unfin() { const f = $('#fin'); if (f) f.remove(); WALL().unfinale(); }
+  function foundList() {
+    const en = st().ending, T = Object.keys(GH.W.ties), V = Object.keys(GH.W.ev), X = Object.keys(S.secrets), row = (a, b, t) => `<li><b>${a} of ${b}</b> ${t}</li>`;
+    UI.modal(`<div class="md-h"><h2>What I found</h2><button class="nb sm" data-act="mclose" aria-label="Close">${ic('close')}</button></div><ul class="fnl">${row(T.filter((k) => st().solved[k]).length, T.length, 'things that go together')}${row(V.filter((k) => st().ev[k]).length, V.length, 'pieces of evidence')}${row(E.endingsFound().length, Object.keys(S.endings).length, 'endings')}${row(X.filter((k) => st().sec[k]).length, X.length, 'secrets')}</ul><ul class="fnl fs">${X.map((k) => (st().sec[k] ? `<li class="got"><b>${esc(S.secrets[k][0])}</b> ${esc(S.secrets[k][1])}</li>` : '<li>?</li>')).join('')}</ul>${en && en.id !== 'home' ? `<p class="fine">Sent at ${E.fmtClock(E.parse(en.at))}.</p>` : ''}`);
+  }
 
   /* ---------------- pause menu ---------------- */
   function pause() {
@@ -485,10 +495,11 @@
     winx: () => UI.open(lastWeb),
     credits: () => UI.modal(`<div class="md-h"><h2>Photo credits</h2><button class="nb sm" data-act="mclose" aria-label="Close">${ic('close')}</button></div>${(GH.CREDITS || []).map((c) => `<p class="cr"><b>${esc(c[0])}</b><br>${esc(c[1])}</p>`).join('')}`),
     mclose: () => UI.closeModal(),
+    found: foundList,
     tcont: () => cont(),
     tnew: () => { if (E.hasSave() && !A.ui.newConfirm) { A.ui.newConfirm = 1; return title(); } newGame(); },
-    retry: () => { if (E.restoreCheckpoint()) { GH.OT.clean(); snd.music(null, 0, 1500); closeOver(400); for (const k in hist) hist[k] = []; showShell(); E.resume(); E.changed(); } },
-    totitle: () => { UI.closeModal(); GH.OT.clean(); E.save(); try { localStorage.setItem('glasshouse.save.v2', JSON.stringify(st())); } catch (e) {} title(); },
+    retry: () => { if (E.restoreCheckpoint()) { unfin(); snd.bed('dawn', null, 0, 800); GH.OT.clean(); snd.music(null, 0, 1500); closeOver(400); for (const k in hist) hist[k] = []; showShell(); E.resume(); E.changed(); } },
+    totitle: () => { UI.closeModal(); GH.OT.clean(); E.save(); try { localStorage.setItem('glasshouse.save.v3', JSON.stringify(st())); } catch (e) {} title(); },
   };
   document.addEventListener('click', (e) => {
     GH.sfx.unlock();
@@ -526,7 +537,7 @@
 
   /* ---------------- boot ---------------- */
   function start(data) {
-    const s = data && data.v === 2 ? data : E.load();
+    const s = data && data.v === 3 ? data : E.load();
     if (s) E.st = Object.assign(E.fresh(), s);
     GH.sfx.setOn(st().sound);
     $('#wall').innerHTML = art.scene('wall', 'wall-art') + `<div class="desk">${[['Recycle Bin', 'trash'], ['Longshadow', 'folder'], ['reel3 v7 FINAL', 'file'], ['reel3 v8 FINAL (1)', 'file'], ['room tone', 'folder'], ['juni', 'folder']].map(([n, i]) => `<span>${ic(i)}${n}</span>`).join('')}</div>`;

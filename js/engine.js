@@ -3,13 +3,13 @@
   const GH = (window.GH = window.GH || {});
   const W = GH.W, S = GH.S;
   const E = (GH.E = {});
-  const KEY = 'glasshouse.save.v2', EKEY = 'glasshouse.endings.v1';
+  const KEY = 'glasshouse.save.v3', EKEY = 'glasshouse.endings.v1';
   const UI = () => GH.UI || {};
 
   /* ---------- state ---------- */
   function fresh() {
     return {
-      v: 2, ch: 0, clock: 23 * 60 + 48, acct: 'sam',
+      v: 3, ch: 0, clock: 23 * 60 + 48, acct: 'sam',
       f: {}, clues: { juni: 1, sam: 1 }, ev: {}, seen: {}, mail: {}, mailRead: {}, tm: {}, unread: {}, wiped: {}, dlg: {}, dlgOn: {}, vars: {},
       photos: ['ju_come', 'ju_smile', 'ju_arms'], solved: {}, prints: [], hints: {}, sec: {}, tdone: {}, chStarted: { 0: 1 },
       routes: { gh: 'home', mail: '', drift: '', photos: '', map: '', book: 'obj' }, app: 'gh',
@@ -83,7 +83,7 @@
   E.load = () => {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) { const s = JSON.parse(raw); if (s && s.v === 2) return s; }
+      if (raw) { const s = JSON.parse(raw); if (s && s.v === 3) return s; }
     } catch (e) { /* ignore */ }
     return null;
   };
@@ -270,9 +270,18 @@
   };
 
   /* ---------- leads ----------
-     Whatever Sam has come across so far, in no order. */
-  E.objectives = () => (st().clock > 3000 ? [] : S.obj).map((o, i) => ({ ...o, i })).filter((o) => E.cond(o.show)).map((o) => ({ ...o, ok: E.cond(o.done) })).filter((o) => !o.ok);
-  E.leadsDone = () => S.obj.filter((o) => E.cond(o.show) && E.cond(o.done)).length;
+     One thing at a time. Anything you've already found out is crossed off when you get to it. */
+  E.objectives = () => {
+    const out = [];
+    if (st().clock > 3000) return out;
+    for (const o of S.obj.map((x, i) => ({ ...x, i })).filter((x) => x.ch === st().ch)) { const ok = E.cond(o.done), up = !ok && o.tie && E.tieReady(o.tie); out.push({ ...o, ok, up, key: up ? 'w' + o.i : o.i, hints: up ? o.w || [] : o.hints }); if (!ok) break; }
+    return out;
+  };
+  /* everything it takes is on the wall, and it isn't tied yet */
+  E.tieReady = (id) => { const p = (st().wall || {}).pins || {}; return !st().solved[id] && W.ties[id].need.every((n) => [].concat(n).some((k) => p[k])); };
+  E.wallText = (o) => `${{ 2: 'Two', 3: 'Three' }[W.ties[o.tie].need.length]} things on your wall go together`;
+  E.currentObj = () => E.objectives().find((o) => !o.ok) || null;
+  E.leadsDone = () => E.objectives().filter((o) => o.ok).length + st().ch * 100;
   E.hint = (i) => { st().hints[i] = (st().hints[i] || 0) + 1; E.changed(); };
 
   /* ---------- things that belong together (wall.js decides when) ---------- */

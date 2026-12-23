@@ -27,7 +27,7 @@
     scanner: { h: 'wrenhollowscanner', n: 'Wren Hollow Scanner', bio: 'Unofficial. Local radio traffic, posted as it happens. Not affiliated with any agency.', nb: 4100, fw: 0, av: { img: 'scanner' } },
     gazette: { h: 'wrenhollowgazette', n: 'Wren Hollow Gazette', bio: 'Local news since 1931.', nb: 6800, fw: 80, av: { img: 'gazette' } },
     quinn: { h: 'maraquinn', n: 'Mara Quinn', bio: 'Reporter, The Halcott Ledger. Tips: mquinn@halcottledger.com', loc: 'Halcott', nb: 7400, fw: 900, av: { img: 'quinn' } },
-    ninth: { h: 'ninth.hours', n: 'ninth hours', bio: 'halcott after dark. no faces. no names.', nb: 4, fw: 0, grid: 1, cover: 'laundromat', av: { img: 'ninth' }, req: ['ch>=5'] },
+    ninth: { h: 'ninth.hours', n: 'ninth hours', bio: 'halcott after dark. no faces. no names.', nb: 4, fw: 0, grid: 1, cover: 'laundromat', av: { img: 'ninth' }, req: ['ch>=5', 'caleb_done|caleb_let_go|ch>=6'] },
     safety: { h: 'glasshouse.safety.team', n: 'Glasshouse Safety', bio: 'Official account security team.', nb: 12, fw: 0, av: { img: 'ghfake' }, verified: 1, req: ['ch>=6'] },
     terri: { h: 'truecrimeterri', n: 'Terri Vance', bio: 'true crime, real people. 40k on the other app.', nb: 15100, fw: 800, av: { img: 'terri' } },
     bex: { h: 'bex.atwood', n: 'Bex Atwood', cover: 'j_sunset', bio: 'nursing school, wren hollow forever', loc: 'Wren Hollow', nb: 640, fw: 700, av: { img: 'bex' } },

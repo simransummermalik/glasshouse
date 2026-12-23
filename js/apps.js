@@ -1137,7 +1137,7 @@
   X.rx = (a) => { const [id, k] = a.split('|'); ui.liked[id] = k; GH.sfx && GH.sfx.like(); E.changed(); };
   X.place = (id) => { if (id) ui.mq = ''; UI().open('map', id || ''); };
   X.mqgo = () => { const r = mapMatches(ui.mq); if (r && r.length) { ui.mq = ''; UI().open('map', r[0].id); } else E.changed(); };
-  X.hint = (i) => E.hint(+i);
+  X.hint = (k) => E.hint(k);
   X.pickEv = (k) => { st().pick.ev[k] = !st().pick.ev[k]; E.changed(); };
   X.pickRc = (k) => { st().pick.rc[k] = !st().pick.rc[k]; E.changed(); };
   const picked = () => ({ rc: S.recip.filter((r) => st().pick.rc[r.id] && E.cond(r.req)), evs: Object.keys(st().pick.ev).filter((k) => st().pick.ev[k] && st().ev[k]) });

@@ -289,6 +289,48 @@
     setTimeout(() => leave(c), 70);
   }
 
+  /* ---------- the last lines ----------
+     One photo and one sentence at a time. Click or press space to move on. under() runs in the dark, before it lifts. */
+  const sentences = (t) => t.match(/[^.!?]+[.!?]+[”’"]?\s*|[^.!?]+$/g) || [t];
+  async function film(D, en, under) {
+    const lines = D.p(en.c), shots = en.c.door && D.filmDoor ? D.filmDoor : D.film;
+    const c = stage('sx-film', '<div class="fm-p"></div><div class="fm-v"></div><div class="fm-t"></div>'), P = c.$('.fm-p'), T = c.$('.fm-t');
+    let next = null, rush = false;
+    const on = () => { rush = true; if (next) next(); };
+    const key = (e) => { if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); on(); } };
+    addEventListener('keydown', key); c.el.addEventListener('click', (e) => { if (!e.target.closest('.sx-skip')) on(); });
+    c.leave = () => removeEventListener('keydown', key);
+    const hold = (ms) => c.until((r) => { const t = setTimeout(r, ms); next = () => { clearTimeout(t); r(); }; }).then(() => { next = null; });
+    shots.forEach((s) => { const k = s.split('|')[0]; if (k) { const i = new Image(); i.src = 'img/' + k + '.jpg'; } });
+    let last = null, n = 0;
+    const show = (name, cls = '') => {
+      const old = last; last = document.createElement('div'); last.className = 'fm-i ' + cls + (n++ % 2 ? ' b' : ''); last.innerHTML = name ? art.scene(name) : '';
+      P.appendChild(last); void last.offsetWidth; last.classList.add('in'); if (old) { old.classList.add('out'); setTimeout(() => old.remove(), 2200); }
+    };
+    snd.room(0); await c.wait(1100);
+    for (let i = 0; i < lines.length && !c.off; i++) {
+      if (!lines[i]) continue;
+      const [ph, bed] = shots[i].split('|');
+      show(ph); if (!c.off) snd.bed('place', bed || null, 0.42, 1800);
+      await hold(1500); rush = false;
+      const S = sentences(lines[i]); T.innerHTML = `<p>${S.map((x) => `<span>${esc(x)}</span>`).join('')}</p>`; const spans = [...T.querySelectorAll('span')];
+      for (let k = 0; k < spans.length && !c.off; k++) { void spans[k].offsetWidth; spans[k].classList.add('in'); if (k < spans.length - 1 && !rush) await hold(900 + S[k].length * 46); }
+      await c.wait(250); rush = false; await hold(2600 + S[S.length - 1].length * 48);
+      T.firstChild.classList.add('out'); await c.wait(620); T.innerHTML = '';
+    }
+    if (D.pic && !c.off) {
+      show(D.pic[0], 'lit'); GH.sfx.msg(); snd.bed('place', 'a_birds', 0.5, 2500); await hold(2400);
+      T.innerHTML = `<p class="fm-m"><span>${esc(D.pic[2])}</span><small>${esc(D.pic[1])}</small></p>`; T.querySelector('span').classList.add('in'); await hold(7000);
+    }
+    if (D.post && !c.off) {
+      show(''); snd.bed('place', null, 0, 900); await hold(3400);
+      T.innerHTML = `<div class="fm-c"><div class="ep-h">${art.avatar({ img: D.post[0] }, 40)}<span><b>${esc(D.post[1])}</b><small>${esc(D.post[2])}</small></span></div><p>${esc(D.post[3])}</p><div class="ep-c">${art.avatar({ img: 'diane' }, 28)}<span><b>Diane Hale</b> ${esc(D.post[4])}</span></div></div>`;
+      const card = T.firstChild; void card.offsetWidth; card.classList.add('in'); GH.sfx.notify(); await hold(4600); card.classList.add('re'); GH.sfx.msg(); await hold(6200); card.classList.remove('in');
+    }
+    if (last) last.classList.add('out'); T.innerHTML = ''; snd.bed('place', null, 0, 1400); await c.wait(1500);
+    under(); setTimeout(() => leave(c), 260);
+  }
+
   /* ---------- the moth ---------- */
   let bug = null;
   function moth(life = 75000) {
@@ -327,6 +369,6 @@
 
   GH.SC = {
     async play(n) { if (cur) { const o = cur; o.skip(); } if (bug && n > 2) bug.end(); if (!SC[n]) return; const c = await SC[n](); setTimeout(() => leave(c), 70); },
-    skip: () => cur && cur.skip(), moth, glyph: g, video, nights, months, get on() { return !!cur; },
+    skip: () => cur && cur.skip(), moth, glyph: g, video, nights, months, film, get on() { return !!cur; },
   };
 })();

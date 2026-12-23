@@ -26,7 +26,7 @@ The game saves by itself in your browser. "Start over" on the title page erases 
 
 ## How to play
 
-**Go anywhere.** Once you're into Juni's account, about ten minutes in, the night opens up. Follow whoever you want, talk to anyone, in any order. The big moments happen when you've found enough, and some things happen whether you're ready or not. Who you talk to matters: if you ask the wrong person too early, things start to disappear.
+**One thing at a time.** The yellow note in the taskbar says what to do next. It never says what you'll find. When some of the things on your wall go together, it tells you that too, but not which ones. You can still read anything you like along the way, and if you find something early, it's crossed off when you get there.
 
 **Nobody explains anything.** People lie to you, or they hand you something. Sam won't tell you what a clue means either. You work it out from the times, the plates, the file details and the photos.
 
@@ -45,7 +45,7 @@ The game saves by itself in your browser. "Start over" on the title page erases 
 
 **Talk to people.** You choose what to say, and **Show evidence** puts something in front of them. People change their story when you do. A conversation stays open, so you can come back with something better.
 
-**If you're stuck,** click the yellow note in the taskbar. It lists what Sam is wondering about, and gives hints if you ask, starting vague.
+**If you're stuck,** click the yellow note. It gives hints if you ask, starting vague.
 
 Drag an empty bit of wall to move around it, and scroll to zoom. `Esc` closes things and skips scenes.
 
@@ -75,14 +75,14 @@ Eli, Gwen's son, is out on his boat. He pulls Juni out and drives her to the cit
 | Time | How it opens |
 | --- | --- |
 | 11:48 PM | Juni's call, then a year of Sam's phone going by |
-| 12:05 AM | Juni's last camcorder tape. From here everything is open |
+| 12:05 AM | Juni's last camcorder tape |
 | 12:40 AM | The lamp flickers and a moth gets in |
 | 1:15 AM | The room goes quiet and Juni is "active now" |
 | 2:10 AM | Sam falls asleep, and dreams about the tape |
 | 3:05 AM | Strangers find Sam's number |
 | 4:30 AM | The whole wall, end to end, and then a message |
 
-Things you can find out, in whatever order you get to them:
+What you find out along the way:
 
 - **The post:** Juni wrote it herself, a year ago
 - **Priya** was screaming at Juni at 10:44, and has lied about it for fourteen episodes
@@ -114,6 +114,8 @@ When you press Send, the phone rings before it goes. It's Richard Voss, and he's
 - **Still Water:** anything that includes Sheriff Abbott. He erases Juni and Tomas while you watch.
 - **One of Ours:** you told Richard okay. Everybody gets what they want, until next August.
 - **Goodnight, Baby:** you told "Mom" where Juni works, or you opened the door to the wrong person.
+
+Then the last lines play like a film, one photo at a time (click or press space to move on), and the lamp comes up on whatever is left of your wall. You can drag around it and look closely at anything on it.
 
 After any ending you can go back to 4:30 AM and choose again.
 

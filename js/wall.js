@@ -96,8 +96,8 @@
   }
   function hint(t) {
     const h = $('.wv-h'); if (!h) return;
-    const n = cardIds().length, w = wall();
-    h.textContent = t != null ? t : U.arm ? 'Now click what it belongs with.' : !w.links.length && n > 1 ? (w.miss > 2 ? 'If two things belong together, the string holds. If they don’t, it falls off. That’s all it does.' : 'Drag from one thing to another to tie string between them. Click anything to look closer.') : '';
+    const n = cardIds().length, w = wall(), o = E.currentObj();
+    h.textContent = t != null ? t : U.arm ? 'Now click what it belongs with.' : !w.links.length && n > 1 ? (w.miss > 2 ? 'If two things belong together, the string holds. If they don’t, it falls off. That’s all it does.' : 'Drag from one thing to another to tie string between them. Click anything to look closer.') : o && o.up ? E.wallText(o) + '.' : '';
   }
 
   /* ---------- string ---------- */
@@ -157,7 +157,7 @@
       await pause(820);
       const T = both(x, y);
       U.temp = null; delete U.extra.temp;
-      if (!T.length) { wall().miss++; snd.fx('paper', 0.6); fall(x, y); hint(); E.save(); return; }
+      if (!T.length) { wall().miss++; snd.fx('paper', 0.6); fall(x, y); hint('Those two don’t go together.'); clearTimeout(U.ht); U.ht = setTimeout(() => U.on && hint(), 2600); E.save(); return; }
       const key = x + '|' + y;
       wall().links.push([x, y]); U.fresh = key;
       snd.fx('twang', 1, { rate: 1.2 }); settle(key, a && b ? slack(a, b) : 30, 3, 520, 16);
@@ -175,17 +175,19 @@
     if (t.big && GH.A.hush) GH.A.hush();
     await pause(t.big ? 3600 : 1300);
     el().classList.remove('foc');
+    const o = E.currentObj(), was = o && o.tie === t.id;
     E.solve(t.id);
+    if (was) { hint('That’s it.'); await pause(1500); }
     await pause(200);
   }
 
   /* ---------- camera ---------- */
   function cam(ms) {
     const b = $('.wv-b'); if (!b) return;
-    const vw = innerWidth, vh = innerHeight - 70, min = Math.max(vw / BW, vh / BH) * 0.92;
+    const vw = innerWidth, vh = innerHeight - 70, min = Math.max(vw / BW, vh / BH) * (U.fin ? (vw < 760 ? 0.62 : 0.8) : 0.92);
     V.z = Math.max(min, Math.min(1.7, V.z));
     const hw = vw / 2 / V.z, hh = vh / 2 / V.z, cl = (v, h, m) => (h * 2 >= m ? m / 2 : Math.max(h - 60, Math.min(m - h + 60, v)));
-    V.x = cl(V.x, hw, BW); V.y = cl(V.y, hh, BH);
+    V.x = cl(V.x, hw, BW); V.y = U.fin ? Math.max(0, Math.min(BH + 420, V.y)) : cl(V.y, hh, BH);
     b.style.transition = ms ? `transform ${ms}ms cubic-bezier(0.3, 0.7, 0.2, 1)` : 'none';
     b.style.transform = `translate(${vw / 2}px, ${vh / 2}px) scale(${V.z}) translate(${-V.x}px, ${-V.y}px)`;
   }
@@ -205,7 +207,7 @@
     U.look = k;
     delete wall().isNew[k];
     const doc = c.img && c.img.startsWith('doc:');
-    L.innerHTML = `<div class="wl-c ${c.html ? 'pr1' : doc ? 'dc' : 'ph1'}"><div class="kc-b">${c.html || A.media(c.img)}</div><span class="kc-c">${esc(c.cap || '')}</span></div><div class="wl-a"><button data-wa="${k}">Tie string from this</button>${c.img ? `<button data-wo="${c.img}">Open on the computer</button>` : ''}${c.slip ? `<button data-wd="${k}">Throw it away</button>` : ''}<button data-wx="1">Put it back</button></div>`;
+    L.innerHTML = `<div class="wl-c ${c.html ? 'pr1' : doc ? 'dc' : 'ph1'}"><div class="kc-b">${c.html || A.media(c.img)}</div><span class="kc-c">${esc(c.cap || '')}</span></div><div class="wl-a">${U.fin ? '' : `<button data-wa="${k}">Tie string from this</button>`}${c.img && !U.fin ? `<button data-wo="${c.img}">Open on the computer</button>` : ''}${c.slip && !U.fin ? `<button data-wd="${k}">Throw it away</button>` : ''}<button data-wx="1">Put it back</button></div>`;
     L.hidden = false;
     snd.fx('paper', 0.35);
     if (c.img && !doc) snd.place(c.img, 0.8);
@@ -220,7 +222,8 @@
       if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); U.drag = null; return; }
       const c = ev.target.closest('.kc');
       const p0 = { cx: ev.clientX, cy: ev.clientY, vx: V.x, vy: V.y, m: 0 };
-      if (c && !U.busy) U.drag = { ...p0, kind: 'string', from: c.dataset.card, p: toBoard(ev), wob: 0 };
+      if (c && U.fin) U.drag = { ...p0, kind: 'pan', look: c.dataset.card };
+      else if (c && !U.busy) U.drag = { ...p0, kind: 'string', from: c.dataset.card, p: toBoard(ev), wob: 0 };
       else U.drag = { ...p0, kind: 'pan' };
       ev.preventDefault();
     });
@@ -250,6 +253,7 @@
         else if (!D.m) { if (U.arm && U.arm !== D.from) tie(U.arm, D.from); else if (U.arm) { U.arm = null; draw(); } else look(D.from); }
         return;
       }
+      if (!D.m && D.look && card(D.look)) return look(D.look);
       if (!D.m && U.arm) { U.arm = null; draw(); }
     };
     window.addEventListener('pointerup', up);
@@ -311,5 +315,23 @@
     c.say(''); e.classList.remove('tour'); down();
     await c.wait(700);
   }
-  GH.WALL = { tour, up, down, draw, collect, news, tie, look, frame, slip, card, get on() { return U.on; }, get busy() { return U.busy; }, view: V };
+  /* It's over. The lamp comes up on whatever's left of the wall, and you step back from it. */
+  const HERS = ['k_girls', 'k_her', 'k_miss', 'k_post', 'k_sched', 'k_tyler', 'k_meta', 'k_vm', 'k_sess', 'k_kiss', 'k_reset', 'k_luna', 'k_night', 'k_north', 'k_text', 'k_wheel', 'k_bikead'];
+  function finale(en) {
+    const root = $('#root');
+    U.on = true; U.fin = en.id; U.arm = U.drag = null; collect(true); draw(); unlook(); hint('');
+    const e = el(); e.className = 'vis fin fin-' + en.id; root.classList.remove('up'); root.classList.add('fin');
+    const B = $('.wv-c', e), strip = (k) => { const c = card(k), n = $(`.kc[data-card="${k}"]`); if (!n || !c) return; n.className = 'kc off'; n.style.height = n.offsetHeight + 'px'; n.innerHTML = tape(k); };
+    if (en.id === 'still') { const L = wall().links; HERS.forEach(strip); wall().links = L.filter((l) => !l.some((k) => HERS.includes(k))); strings(); wall().links = L; }
+    if (en.id === 'home') { B.innerHTML = `<div class="fr" style="left:${BW / 2 - 190}px;top:${BH / 2 - 330}px">${A.media('ju_come')}</div>`; $('.ws.top').innerHTML = ''; }
+    const near = { daylight: ['k_luna', 'k_miss'], firstlight: ['k_dock', 'k_night'], wildfire: ['k_party', 'k_sorry'], still: ['k_quarry', 'k_page9'], baby: ['k_her', 'k_miss'] }[en.id];
+    const one = near && near.find((k) => $(`.kc[data-card="${k}"]:not(.off)`));
+    if (one) { frame([one]); V.z = Math.min(V.z, 1.15); } else { V.x = BW / 2; V.y = BH / 2 - 140; V.z = 1.1; }
+    cam(0);
+    const back = () => { if (U.fin !== en.id) return; const vh = innerHeight - 70, z = Math.max(innerWidth / BW, vh / BH) * (innerWidth < 760 ? 0.62 : 0.8); V.x = BW / 2; V.y = en.id === 'home' ? BH / 2 + 60 : vh / 2 / z + 8; V.z = z; const b = $('.wv-b'); cam(quick() ? 0 : 15000); b.style.transitionTimingFunction = 'cubic-bezier(0.35, 0, 0.2, 1)'; };
+    if (quick()) back(); else setTimeout(back, 2600);
+  }
+  function unfinale() { if (!U.fin) return; U.fin = null; U.on = false; const e = el(); if (e) e.className = ''; $('#root').classList.remove('fin'); unlook(); }
+
+  GH.WALL = { finale, unfinale, tour, up, down, draw, collect, news, tie, look, frame, slip, card, get on() { return U.on; }, get busy() { return U.busy; }, view: V };
 })();

@@ -15,34 +15,49 @@
     { time: '04:30', start: [['wait', 1200], ['dlg', 'juni']] },
   ];
 
-  /* ---------- leads ----------
-     What Sam is wondering about. They show up as you come across them, in any order.
-     t is only ever a question. Hints start vague and get plainer, and only if you ask. */
+  /* ---------- the yellow note ----------
+     One thing to do at a time, in this order. ch is the part of the night it belongs to.
+     t says what to do, never what you'll find. hints say where to look, never what it means.
+     tie: this one finishes on the wall. Once the prints are up, the note says so, and w is the hint for that part. */
   S.obj = [
-    { t: 'Juni’s account just posted', done: ['seen_newpost'], hints: ['It’s at the top of my feed.'] },
-    { t: 'I’ve got mail', show: ['seen_newpost'], done: ['reset_done'], hints: ['Mail. The one from Glasshouse.'] },
-    { t: 'How does a dead account post?', show: ['reset_done'], done: ['solved:d_sched'], hints: ['Tyler has a theory. It’s in the comments.', 'Her Settings might remember. There’s a page for posts.', 'Look up at the wall. If two things belong together, string holds.'] },
-    { t: 'Where was she after 9:41?', show: ['chs1'], done: ['ev:ev_cider'], hints: ['Terri thinks she’s found her in a photo. Bex doesn’t.', 'The Gazette took pictures all night. They’re still up.', 'The cider tent one. Not the people in front.'] },
-    { t: 'What does Priya leave out?', show: ['ev:ev_cider'], done: ['priya_done'], hints: ['She tells that night the same way every time.', 'I can show people things while I’m talking to them.'] },
-    { t: 'The moths', show: ['clue:moths|found_moth|chs2'], done: ['moth_login'], hints: ['Somebody on Glasshouse posts moths. Search.', 'The password is a thing and a year. She was a kid when she took it.', 'It’s the very first post on her page. A dog. Type his name and the year, no space.'] },
-    { t: 'Where was Mr. Lowe?', show: ['seen:th:t_lowe'], done: ['lowe_done'], hints: ['He says where he was. Somebody had a camera that night.', 'Page through the Gazette gallery. Look at the times.', 'Ask him. Then show him the stage.'] },
-    { t: 'Night Swim', show: ['seen:post:m_pin|seen:post:m_ns|chs3'], done: ['got_ns_full'], hints: ['The small copy falls apart in the dark. There must be a big one somewhere.', 'It won a prize. Prizes have websites, and Driftback keeps old websites.', 'Driftback, Northlight, the older of the two captures.'] },
-    { t: 'What’s in the dark part?', show: ['got_ns_full'], done: ['solved:d_plate'], hints: ['Turn the exposure all the way up, then keep zooming.', 'A plate number is a thing you can find twice.', 'Voss Development has a website. Hank has a profile.'] },
-    { t: 'Tomas Reyes', show: ['clue:tomas'], done: ['solved:d_tomas'], hints: ['His sister never stopped posting about him.', 'Compare the times.'] },
-    { t: 'Who else is in her account?', show: ['chs3'], done: ['solved:d_session'], hints: ['There’s a page in her Settings for where you’re signed in.', 'Two numbers with a comma between them can be a place.', 'The scanner knows who was up tonight.'] },
-    { t: 'What’s Caleb so sorry about?', show: ['ev:ev_caleb_sorry|ev:ev_caleb_party'], done: ['caleb_done'], hints: ['Keep showing him things. He changes his story every time.', 'Read what he writes like it’s evidence. I can print a message, if I’m quick.', 'Has anybody, anywhere, ever said how Tomas got home?'] },
-    { t: 'nightjar', show: ['nj1_done|nj2_done|chs4'], done: ['eli_done'], hints: ['Look at the profile picture. Really look.', 'Boats get registered, and slips get rented.', 'Somebody took a photo down that night. Driftback was quicker.'] },
-    { t: 'Her voicemail', show: ['vm_ready'], done: ['vm_heard'], hints: ['It’s in Mail. It’s been there for a year.'] },
-    { t: 'It kept recording', show: ['vm_heard'], done: ['vm_radio', 'vm_clean'], hints: ['There are two different things in there, at two different heights.', 'One sits low, around 200 Hz to 1.2 kHz. The other sits above 900 Hz, and it’s earlier.', 'The scanner account was running that night too. Scroll back a year.'] },
-    { t: 'The box on mothhours', show: ['moth_login', 'chs3'], done: ['specimens_open'], hints: ['Albums, on her page. Five of her posts are marked “Specimen.”', '“In order of the hours.” So, by the clock. First letters.', 'Lucia said the key was a name.'] },
-    { t: 'You should see the deer', show: ['ev:ev_workorder|ev:ev_deer|seen:mk:mk_parts'], done: ['solved:d_deer'], hints: ['Marlow Auto Body is proud of its work. Driftback has their page.', 'The Gazette printed one little paragraph about Tomas, on page 9. Driftback has page 9 too.', 'Put the dates next to each other.'] },
-    { t: 'Who made the posters?', show: ['seen:post:d_missing', 'chs2'], done: ['ev:ev_poster'], hints: ['Kev says they were up before he was awake.', 'A file remembers when it was made. Photos has an Info button.', 'Open her missing poster in Photos and press Info.'] },
-    { t: 'Wren Hollow takes care of its own', show: ['solved:d_deer|seen:post:x_fund|seen:dr:voss'], done: ['solved:d_list'], hints: ['The bakery thanked somebody for its ovens.', 'Driftback: Wren Hollow Fund. Read it to the bottom.', 'Now my own mail. The boring ones.'] },
-    { t: 'Who asked for the reset link?', show: ['chs5'], done: ['solved:d_alive'], hints: ['Read that email again. It says where it came from.', 'Somebody else posts moths now. Search again.'] },
-    { t: 'Talk to her', show: ['chs6'], done: ['juni_done'], hints: ['She wrote first. It’s in my messages.'] },
-    { t: 'Don’t let anybody back in', show: ['juni_done'], done: ['phish_done'], hints: ['Read every new message slowly. Who is it really from?'] },
-    { t: 'Send it before they pour', show: ['juni_done'], done: ['sent'], hints: ['Mail, Compose. Attach everything that would be hard to explain away.', 'Somebody who doesn’t owe them anything.'] },
-  ];
+    { ch: 0, t: 'Look at the post on Juni’s account', done: ['seen_newpost'], hints: ['It’s at the top of your feed.'] },
+    { ch: 0, t: 'Check your email', done: ['reset_done'], hints: ['The one from Glasshouse.'] },
+    { ch: 0, t: 'Find out how her account posted', tie: 'd_sched', hints: ['Somebody in the comments has a theory.', 'You’re in her account now. Look through her Settings.'], w: ['The post, and the page it came from.'] },
+
+    { ch: 1, t: 'Message Priya', done: ['priya_lied|priya_done|ev:ev_cider'], hints: ['She was Juni’s best friend. She’s in Juni’s messages.', 'Ask her about the festival.'] },
+    { ch: 1, t: 'Find out if anyone saw Juni that night', done: ['ev:ev_cider'], hints: ['People on Glasshouse are arguing about a photo right now.', 'The Wren Hollow Gazette posted a whole gallery.', 'Open the photos and zoom into the crowds.'] },
+    { ch: 1, t: 'Go back to Priya', done: ['priya_done'], hints: ['Does what she told you match what you found?', 'There’s a “Show evidence” button in her messages.'] },
+    { ch: 1, t: 'Answer the new message', done: ['nj1_done'], hints: ['It’s in Juni’s messages.'] },
+
+    { ch: 2, t: 'Find out what “the moths” means', done: ['moth_login'], hints: ['Try searching Glasshouse for it.', 'There’s a hint under the password. Scroll down Juni’s own page, all the way.'] },
+    { ch: 2, t: 'Look through mothhours', done: ['seen:post:m_pin'], hints: ['Start with the pinned post.'] },
+    { ch: 2, t: 'Talk to Mr. Lowe', done: ['lowe_end'], hints: ['He’s in Juni’s messages.', 'Check if what he says is true. Somebody took photos all night.', 'Go through the Gazette gallery again, and click on people you recognize.'] },
+
+    { ch: 3, t: 'Find another copy of Night Swim', done: ['got_ns_full'], hints: ['It won a prize. Where would a prize-winning photo end up?', 'Driftback saves old websites. Search for the prize, and try both dates.'] },
+    { ch: 3, t: 'Find out why this photo matters', tie: 'd_plate', hints: ['Turn up the exposure, zoom in, and check the dark parts.', 'Click anything that looks like something.', 'If you find a number, see if it shows up anywhere else. Old posts, company websites.'], w: ['The same number is on two of them.'] },
+    { ch: 3, t: 'Find out what happened that night', tie: 'd_tomas', hints: ['A woman commented on Juni’s new post, asking what to look at. Visit her page.'], w: ['Compare the times.'] },
+    { ch: 3, t: 'Talk to Lucia', done: ['lucia_done'], hints: ['She’s in Juni’s messages, marked “mothhours.”'] },
+    { ch: 3, t: 'Get the other person out of Juni’s account', done: ['session_killed'], hints: ['Her Settings have a page for where she’s signed in.', 'The code goes to your email.'] },
+    { ch: 3, t: 'Find out who it was', tie: 'd_session', hints: ['That page had coordinates on it. Maps can look them up.', 'See what the scanner posted around the same time.'], w: ['It takes three this time. The phone, the place, and a time.'] },
+    { ch: 3, t: 'Answer the new messages', done: ['nj2_done'], hints: ['They’re in Juni’s messages.'] },
+
+    { ch: 4, t: 'Find out who nightjar is', tie: 'd_nightjar', hints: ['Open the profile, and look closely at the picture.', 'Driftback might have a list of boats.'], w: ['The same number is on two of them.'] },
+    { ch: 4, t: 'Ask nightjar about that night', done: ['eli_done'], hints: ['Juni’s messages.', 'If you don’t believe it, look for something that got deleted. Driftback keeps old profiles.', 'Then show it.'] },
+    { ch: 4, t: 'Listen to Juni’s voicemail', done: ['vm_heard'], hints: ['It’s in Mail.'] },
+    { ch: 4, t: 'Find out what’s at the end of the voicemail', done: ['vm_radio', 'vm_clean'], hints: ['Open it in Reel.', 'Drag the two lines until there’s only a narrow band left, then play the end.', 'There are two things to find. One is low, and one is high.'] },
+    { ch: 4, t: 'Find out where that other sound came from', tie: 'd_radio', hints: ['Read the words again. Who talks like that?', 'Look for something posted that same night, at that same minute.'], w: ['Read the words on them.'] },
+
+    { ch: 5, t: 'Open Juni’s locked album', done: ['specimens_open'], hints: ['It’s on mothhours, under Albums.', 'Five of her posts are marked “Specimen.” Go by the time in the captions.', 'Just the first letters.'] },
+    { ch: 5, t: 'Go through what was in the album', tie: 'd_deer', hints: ['Look at the work order. It names the shop that did the work, and Driftback has their website.', 'The Gazette ran a line about Tomas, on page 9. Look that page up too.'], w: ['Read the dates side by side.'] },
+    { ch: 5, t: 'Find out who knew', tie: 'd_list', hints: ['Voss Development’s old website mentions a fund.', 'Read the whole list.', 'Then go through your own mail.'], w: ['The same amount is on two of them.'] },
+    { ch: 5, t: 'Find out when they knew', done: ['ev:ev_poster'], hints: ['It’s been on your wall since the start.', 'Somebody made it. Files remember when.', 'Open it in Photos, and look for the details.'] },
+    { ch: 5, t: 'Talk to Caleb', done: ['caleb_done|caleb_let_go'], hints: ['See what he used to post before he deleted it. Driftback has it.', 'He’s in Juni’s messages. Show him things, one at a time.', 'Read every word he writes. You can print a message for the wall.'] },
+    { ch: 5, t: 'Find out who asked for the password reset', tie: 'd_alive', hints: ['Open that email again. It says where the request came from.', 'Search Glasshouse for moths again.'], w: ['The same street is on both.'] },
+
+    { ch: 6, t: 'You have a message', done: ['juni_done'], hints: ['It’s in your own messages.'] },
+    { ch: 6, t: 'Check your other messages', done: ['phish_done'], hints: ['Read slowly. Who is it really from?'] },
+    { ch: 6, t: 'Send everything before 7 AM', done: ['sent'], hints: ['Mail, then Compose.', 'Attach as much as you can. Think about who you trust.'] },
+  ].map((o) => (o.tie ? { ...o, done: ['solved:' + o.tie] } : o));
 
   /* ---------- conversations ----------
      node: s (their lines; string, {img}, {voice, t}, {w: ms} starts typing and stops, or {t, k, un} a line that can be
@@ -68,8 +83,8 @@
       me: { s: ['don’t.', 'don’t you DARE.', 'she called me pri. she was the only one who ever did. who is this'], o: [['I’m sorry. It’s Sam.', 'sam']] },
       sam: { s: ['sam??', 'how are you on her account', 'did YOU post that'], o: [['No. She set it up herself, the night before Lantern Night.', 'sched'], ['No. I’m trying to find out who did.', 'sched']] },
       sched: { s: ['that doesn’t make sense. she was fine'], o: [['Was she fine at the festival?', 'lie'], ['Tell me about the last time you saw her.', 'lie2']] },
-      lie: { s: ['she was happy', 'we were together the whole night. we were laughing. you can hear it in episode 1'], go: 'hub' },
-      lie2: { s: ['ten thirty. by the stage. she hugged me and said she was going to look at the water', 'i’ve told this story fourteen times sam'], go: 'hub' },
+      lie: { s: ['she was happy', 'we were together the whole night. we were laughing. you can hear it in episode 1'], do: [['set', 'priya_lied']], go: 'hub' },
+      lie2: { s: ['ten thirty. by the stage. she hugged me and said she was going to look at the water', 'i’ve told this story fourteen times sam'], do: [['set', 'priya_lied']], go: 'hub' },
       hub: { o: [['Okay. Thank you, Priya.', 'bye']], p: PRI },
       wrong: { s: ['i don’t know what that is'], p: PRI },
       bye: { s: ['ok', 'be careful with that account'], p: PRI },
@@ -153,7 +168,7 @@
       s1: { s: ['that was about a girl', 'not juni. just some girl'], p: C2 },
       l3: { s: [{ w: 4400 }, 'that’s a picture of a lake', { w: 1500 }, 'it’s BLACK. it could be anybody. it could be anything', { t: 'you can’t even see the bike in that', k: 'k_bike', un: 26000 }, 'so i don’t know what you want me to say'], o: [['Okay, Caleb.', 'm1'], ['You were driving.', 'm2']], p: C3 },
       x3: { s: ['it’s a truck sam. there’s a million white trucks'], p: C3 },
-      m1: { s: ['ok', 'goodnight'], p: C3 },
+      m1: { s: ['ok', 'goodnight'], do: [['set', 'caleb_let_go']], p: C3 },
       m2: { s: ['prove it'], p: C3 },
       cx: { s: [{ w: 2600 }, { w: 4600 }, 'i said truck', { w: 1500 }, 'i typed it wrong'], o: [['Nobody’s ever said he had a bike.', 'brk']], p: { map: { ev_wheel: 'brk', ev_tomas_text: 'brk', ev_bikead: 'brk' }, fail: 'x4' } },
       x4: { s: ['i said i typed it wrong'], o: [['Nobody’s ever said he had a bike.', 'brk']], p: { map: { ev_wheel: 'brk', ev_tomas_text: 'brk', ev_bikead: 'brk' }, fail: 'x4' } },
@@ -209,28 +224,29 @@
 
   /* ---------- triggers ----------
      Saves remember these by position, so only ever add to the end.
-     or: a second way to set the same thing off, usually the night getting tired of waiting. */
+     or: a second way to set the same thing off. */
   S.trig = [
     { if: ['seen_newpost'], do: [['wait', 1500], ['think', 'It’s been dead for a year. Who has her password?'], ['wait', 2800], ['mail', 'm_reset'], ['wait', 4000], ['dlg', 'momA']] },
     { if: ['reset_done'], do: [['clock', '23:56'], ['acct', 'juni'], ['wait', 900], ['think', 'I’m in. 2,318 notifications.']] },
     { if: ['solved:d_sched'], do: [['wait', 3400], ['chapter', 1]] },
-    /* from here on you can go anywhere, and talk to anyone, in any order */
-    { if: ['chs1'], do: [['dlg', 'priya'], ['dlg', 'lowe'], ['dlg', 'caleb']] },
-    { if: ['priya_done', '!moth_login'], do: [['wait', 3500], ['dlg', 'nightjar1']] },
+    { if: ['chs1'], do: [['dlg', 'priya']] },
+    { if: ['chs1', 'priya_done', '!moth_login'], do: [['wait', 3500], ['dlg', 'nightjar1']] },
     { if: ['moth_login'], do: [['close', 'nightjar1', 'nj0'], ['set', 'nj1_done']] },
-    { if: ['chs1', 'found_moth|nj1_done'], or: ['chs1', 't>=00:33'], do: [['wait', 2600], ['chapter', 2]] },
+    { if: ['chs1', 'priya_done', 'nj1_done'], do: [['wait', 2600], ['chapter', 2]] },
     { if: ['chs2', '!moth_login', 't>=00:58'], do: [['close', 'nightjar1'], ['dlg', 'nj0']] },
-    { if: ['chs2', 'moth_login', '3of:priya_done,lowe_done,caleb_warned,solved:d_prize,solved:d_lowe,solved:d_tomas,got_ns_full,ev:ev_caleb_sorry'], or: ['chs2', 'moth_login', 't>=01:08'], do: [['wait', 3200], ['set', 'ns_deleted'], ['clock', '01:12'], ['toast', 'gh', 'mothhours', 'A post was deleted: “Night Swim.”'], ['wait', 1600], ['think', 'I didn’t do that.'], ['wait', 3200], ['chapter', 3]] },
-    { if: ['chs3'], do: [['wait', 5000], ['dlg', 'lucia']] },
+    { if: ['chs2', 'moth_login', 'seen:post:m_pin'], do: [['dlg', 'lowe']] },
+    { if: ['chs2', 'lowe_end'], do: [['wait', 3200], ['set', 'ns_deleted'], ['clock', '01:12'], ['toast', 'gh', 'mothhours', 'A post was deleted: “Night Swim.”'], ['wait', 1600], ['think', 'I didn’t do that.'], ['wait', 3200], ['chapter', 3]] },
+    { if: ['chs3', 'solved:d_tomas'], do: [['wait', 900], ['dlg', 'lucia']] },
     { if: ['session_killed'], do: [['wait', 4500], ['dlg', 'threat']] },
     { if: ['gone8812'], do: [['wait', 11000], ['call', 'threat']] },
-    { if: ['chs3', 'session_killed|solved:d_session', '!chs4'], do: [['wait', 3000], ['dlg', 'nightjar2']] },
-    { if: ['chs3', 'called1', '4of:solved:d_plate,solved:d_tomas,lucia_done,session_killed,solved:d_session,solved:d_driver,priya_done,lowe_done'], or: ['chs3', 'called1', 't>=02:02'], do: [['wait', 6000], ['chapter', 4]] },
-    { if: ['chs4'], do: [['close', 'nightjar1', 'nj0', 'nightjar2'], ['set', 'nj2_done'], ['set', 'vm_ready'], ['dlg', 'eli']] },
-    { if: ['eli_photo_seen'], do: [['set', 'vm_ready']] },
-    { if: ['chs4', '3of:eli_done,vm_clean,vm_radio,solved:d_call,specimens_open,caleb_done,solved:d_deer,solved:d_poster'], or: ['chs4', 't>=02:57'], do: [['wait', 5000], ['chapter', 5]] },
-    { if: ['solved:d_alive'], do: [['wait', 1000], ['photo', 'doc:noteS'], ['open', 'photos', 'doc:noteS'], ['wait', 16000], ['set', 'found_her'], ['clock', '03:36']] },
-    { if: ['chs5', 'found_her', 'again_done'], or: ['chs5', 't>=04:22'], do: [['wait', 1500], ['chapter', 6]] },
+    { if: ['chs3', 'solved:d_session', 'session_killed', 'lucia_done'], do: [['wait', 3000], ['dlg', 'nightjar2']] },
+    { if: ['chs3', 'called1', 'nj2_done'], do: [['wait', 4000], ['chapter', 4]] },
+    { if: ['chs4'], do: [['close', 'nightjar1', 'nj0', 'nightjar2'], ['dlg', 'eli']] },
+    { if: ['chs4', 'eli_done'], do: [['set', 'vm_ready']] },
+    { if: ['chs4', 'eli_done', 'vm_clean', 'solved:d_radio'], do: [['wait', 6000], ['chapter', 5]] },
+    { if: ['chs5', 'specimens_open', 'solved:d_deer', 'solved:d_list', 'ev:ev_poster'], do: [['dlg', 'caleb']] },
+    { if: ['chs5', 'solved:d_alive', 'caleb_done|caleb_let_go'], do: [['wait', 1000], ['photo', 'doc:noteS'], ['open', 'photos', 'doc:noteS'], ['wait', 16000], ['set', 'found_her'], ['clock', '03:36']] },
+    { if: ['chs5', 'found_her', 'again_done'], do: [['wait', 1500], ['chapter', 6]] },
     { if: ['juni_done'], do: [['wait', 3500], ['mail', 'm_code2'], ['wait', 2500], ['dlg', 'safety'], ['wait', 1500], ['other', 'begin'], ['dlg', 'momB']] },
     { if: ['lockedout'], do: [['wait', 2200], ['dlg', 'ninthSam']] },
     { if: ['momB_done'], or: ['chs6', 't>=05:02'], do: [['wait', 14000], ['mail', 'm_mom2']] },
@@ -239,7 +255,7 @@
     /* you asked him. he told his dad. */
     { if: ['caleb_warned'], do: [['wait', 38000], ['set', 'del_deer'], ['toast', 'gh', 'Saved', 'A post you saved is no longer available.'], ['wait', 24000], ['set', 'del_parts'], ['wait', 26000], ['set', 'del_lobby'], ['toast', 'gh', 'Saved', 'A post you saved is no longer available.']] },
     /* you've found her, so the rest of the night comes at you all at once */
-    { if: ['chs5', 'found_her', 'momF_done', '!chs6'], do: [['wait', 14000], ['clock', '03:52'], ['wait', 26000], ['clock', '04:08']] },
+    { if: ['chs5', 'found_her', 't>=03:39', '!chs6'], do: [['wait', 14000], ['clock', '03:52'], ['wait', 26000], ['clock', '04:08']] },
   ];
 
   /* ---------- who it can go to ---------- */
@@ -252,9 +268,10 @@
     { id: 'public', n: 'Post it publicly', d: 'On juniper.hale, to 2,481 neighbors' },
   ];
 
-  /* ---------- endings ---------- */
+  /* ---------- endings ----------
+     p: the last lines. film: the photo behind each one, and the sound of the place ("photo|sound"), in the same order. */
   S.endings = {
-    daylight: { t: 'Daylight', scene: 'twoLanterns', pic: ['ju_sky', 'Sent from Juni', 'look. daylight.'], sec: 's_daylight', p: (c) => [
+    daylight: { t: 'Daylight', scene: 'twoLanterns', pic: ['ju_sky', 'Sent from Juni', 'look. daylight.'], sec: 's_daylight', film: ['laundromat|a_laundry', 'siteLights|a_site', 'quarryFence|a_woods', 'quarryDawn|a_woods', 'tomasDog|a_birds', 'patrolNight|a_idle', 'j_pie|a_room', 'snowDock|a_lake'], p: (c) => [
       'She’s thinner. She cut her hair herself and she smells like dryer sheets. She says, “You look terrible,” and then neither of you says anything for a while.',
       '6:51 AM. The first truck is backing up to the edge of the Ashby Quarry when two State Police cruisers cut it off. Hank Dorsey is still holding his coffee.',
       'They bring Tomas up at four in the afternoon. The bicycle is still under him. Lucia stands at the fence the whole time and won’t let anybody hold an umbrella over her.',
@@ -264,7 +281,7 @@
       'Gwen Marsh is arrested behind her own counter. She asks if she can take the rolls out first.',
       'The bakery opens again in the spring. When your mother walks in, everybody stops talking. They go on not talking until she leaves. Nobody in Wren Hollow ever says a word to your family again.',
     ] },
-    firstlight: { t: 'First Light', scene: 'quarryDawn', p: (c) => [
+    firstlight: { t: 'First Light', scene: 'quarryDawn', film: ['patrolNight|a_lake', 'siteLights|a_site', 'quarryFence|a_woods', 'candles|a_room', 'emptyRoad|a_woods', 'delancey|a_city', 'quarryDawn|a_woods'], p: (c) => [
       c.quinn ? 'He put his hands in his pockets when he saw the camera, and he walked back to his truck. That was all it took. Somebody watching.' : 'They find Deputy Kim’s cruiser first. The lake gives Deputy Kim back nine days later.',
       c.quinn ? 'It isn’t enough to print, not yet. It’s enough to stop the trucks.' : 'That’s what it took. Not Tomas, not Juni, not the file you sent. One of their own had to go in the water before the State Police would drive up that road.',
       'It’s three weeks before there’s a warrant for the quarry. The bicycle comes up first.',
@@ -273,7 +290,7 @@
       'Nobody remembers sending you anything that night. You kept a picture of it. They say it’s easy to fake a picture.',
       c.quinn ? 'Juni still sleeps with a chair against the door.' : 'You still have the email. “I believe you. I’m going out there now.” You read it most nights.',
     ] },
-    wildfire: { t: 'Wildfire', scene: 'release', p: () => [
+    wildfire: { t: 'Wildfire', scene: 'release', film: ['patrolNight|a_idle', 'candles|a_woods', 'concrete|a_site', 'resort|a_birds', 'release|a_fire', 'delancey|a_city'], p: () => [
       'It takes nineteen minutes for the first police car to get to Shore Road.',
       'Caleb Voss was nineteen. The deputy’s number was still on his screen.',
       'The pour goes ahead at seven. There’s nobody at the quarry to see it. Everybody’s on Shore Road, filming.',
@@ -281,7 +298,7 @@
       'Nobody is ever charged for what happened at the house. There were too many of them.',
       'You’ve read every comment. You’re trying to find the one that did it. You already know whose post it was under.',
     ] },
-    still: { t: 'Still Water', scene: 'concrete', post: ['sam', 'Sam Hale', 'October 14, 2018 at 11:30 PM', 'you didn’t look hard enough.', 'Who is doing this. Please. Please stop.'], p: (c) => [
+    still: { t: 'Still Water', scene: 'concrete', post: ['sam', 'Sam Hale', 'October 14, 2018 at 11:30 PM', 'you didn’t look hard enough.', 'Who is doing this. Please. Please stop.'], film: ['concrete|a_site', 'laundromat|a_laundry', 'busStop|a_city', 'bridgeCity|a_city', 'porchLight|a_woods', 'delancey|a_room'], p: (c) => [
       'The trucks start pouring at 6:10, fifty minutes early.',
       'The man who owns the Lucky Star tells the police he’s never had a night girl. He looks at the floor when he says it.',
       'You look her up from the library. You look her up on a stranger’s phone. No results. You start to say her name out loud a lot.',
@@ -289,7 +306,7 @@
       'Your mother asks you, very gently, if you’ve been sleeping.',
       'In the spring your landlord lets himself in. The computer is on. The wall is covered in string. There’s nobody there.',
     ] },
-    baby: { t: 'Goodnight, Baby', scene: 'laundromat', p: (c) => (c.door ? [
+    baby: { t: 'Goodnight, Baby', scene: 'laundromat', film: ['laundromat|a_laundry', 'quarryDawn|a_woods', 'halcott|a_city', 'porchLight|a_woods'], filmDoor: ['delancey|a_city', 'quarryDawn|a_woods', 'porchLight|a_woods', 'snowDock|a_lake'], p: (c) => (c.door ? [
       'Juni gets to your building at 5:49. She knocks eight times. It’s already open.',
       'They stop the trucks. They find Tomas. Everybody says you did it. Everybody says you’d be proud.',
       'She has to be the one to call home. Your mother hasn’t heard her voice in a year. She’s so happy, for almost a minute.',
@@ -300,7 +317,7 @@
       'You’re the only one who knows she was ten minutes away. That somebody asked you where, and you told them.',
       'You never tell your mother. She thinks she lost her once.',
     ]) },
-    home: { t: 'One of Ours', scene: 'resort', p: () => [
+    home: { t: 'One of Ours', scene: 'resort', film: ['siteLights|a_site', 'porchLight|a_woods', 'windowBoxes|a_birds', 'delancey|a_city', '|a_room', 'lakeLanterns|a_lake'], p: () => [
       'They sealed the Ashby Quarry at 9:20 that morning. There were donuts.',
       'Juni has her old room. She sleeps with the light on. Nobody has ever asked her where she was.',
       'Your mother hums when she does the dishes. She’d stopped doing that.',
