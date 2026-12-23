@@ -1614,3 +1614,8 @@ input[type='range'] { width: 150px; height: 18px; accent-color: #5a9bd8; }
 .fnl.fs .got { color: inherit; }
 @media (max-width: 760px) { .fn-p { flex-wrap: wrap; justify-content: center; gap: 8px; } .po { width: 88px; } .po img, .po i { height: 52px; } .en h1 { font-size: 36px; } .fm-t { bottom: 17vh; } }
 @media (prefers-reduced-motion: reduce) { .fm-i img { animation: none; } .fin-wildfire .wv-l { animation: none; } }
+
+/* what Sam realizes, at the wall */
+#root.up #thought { bottom: 104px; z-index: 60; }
+#root.up #thought p { font-size: 20px; padding: 8px 18px 9px; }
+#root.up:has(#thought.in) .wv-d::after { visibility: hidden; }

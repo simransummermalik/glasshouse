@@ -88,6 +88,35 @@
     d_me: { need: ['k_me', ['k_miss', 'k_meta']], big: 1 },
     d_alive: { need: ['k_reset', 'k_luna'], tag: { 'k_reset|k_luna': '9th Ave' }, big: 1 },
   };
+  /* what Sam says at the bottom of the screen once it holds. the player got there first. say2: for one exact pair */
+  W.say = {
+    d_sched: ['She wrote it a year ago. The night before.', 'What did she think was going to happen to her?'],
+    d_moved: ['Twenty-two minutes after her post goes up, they move the concrete up two weeks.', 'That post scared somebody.'],
+    d_fight: ['Four minutes after that text, she’s screaming at Priya.', 'They weren’t laughing all night.'],
+    d_prize: ['That’s her photo. He put his name on it.'],
+    d_lowe: ['He told her he was at the boathouse. He was on a stage.', 'So why did he want her out there alone?'],
+    d_plate: ['It’s the same truck.'],
+    d_tomas: ['Eight minutes. He texts his sister, and eight minutes later that truck’s stopped on his road.'],
+    d_driver: ['Keys in his hand at 12:52. The truck’s on the road at 1:12. By 1:41 he’s sorry.', 'It was Caleb.'],
+    d_bike: ['Nobody’s ever said he had a bike.', 'So how does Caleb know?'],
+    d_session: ['That’s the sheriff’s station. And there was only one person in it.', 'Abbott’s got her phone. He’s in her account.'],
+    d_nightjar: ['Slip 14. That’s Eli. That’s Gwen’s kid.'],
+    d_call: ['Hank was on that dock. He watched her go in, and then he made a phone call.'],
+    d_radio: ['It’s the same words. At the same minute.', 'That was a police radio.', 'There was a cop on that dock.'],
+    d_poster: ['Six twenty. She called me at 11:48.', 'They made her missing poster before she was missing.'],
+    d_deer: ['Five trucks. Five deer. Five people who “left the area.”', 'Tomas isn’t alone down there.'],
+    d_list: ['Four hundred and fifty dollars.', 'That’s me. I’m on the list.'],
+    d_bed: ['Mom was asleep.', 'Somebody was standing at the end of her bed.'],
+    d_dpost: ['Mom was asleep at 2:41. She was locked out.', 'So who’s been posting as her?'],
+    d_me: ['They’ve already made mine.'],
+    d_alive: ['The same street. One minute apart.', 'It’s her. She’s alive.', 'Juni’s alive.'],
+  };
+  W.say2 = {
+    'k_truck|k_deer': ['It’s the same truck.', 'That wasn’t a deer.'],
+    'k_bed|k_sess': ['That was taken with Juni’s phone.', 'He was standing at the end of Mom’s bed.'],
+    'k_bed|k_sched': ['That was taken with Juni’s phone.', 'Somebody was standing at the end of Mom’s bed.'],
+    'k_meta|k_fund': ['They paid for the search the day before she went missing.'],
+  };
   /* a printed message you can hold up to somebody */
   W.slipEv = { k_bike: 'ev_bike' };
 })();

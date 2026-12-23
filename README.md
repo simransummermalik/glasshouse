@@ -39,7 +39,7 @@ The game saves by itself in your browser. "Start over" on the title page erases 
 | Photos | Zoom in, raise the exposure, click on what you find. **Info** shows a file's details |
 | Reel | Sam's audio editor. It turns up when you need it |
 
-**Look up.** Things you find get printed and taped to the wall behind the monitor. Click **Look up** in the taskbar to see it. Drag from any print to any other to tie string between them. If the two really belong together, the string holds. If they don't, it falls off. That's all the wall ever tells you.
+**Look up.** Things you find get printed and taped to the wall behind the monitor. Click **Look up** in the taskbar to see it. Drag from any print to any other to tie string between them. If the two really belong together, the string holds, and Sam says what they just realized at the bottom of the screen. If they don't, it falls off.
 
 **Print what people say.** Point at any message and press the little printer to put it on the wall. Some people take their messages back.
 

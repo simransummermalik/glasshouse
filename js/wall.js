@@ -175,9 +175,10 @@
     if (t.big && GH.A.hush) GH.A.hush();
     await pause(t.big ? 3600 : 1300);
     el().classList.remove('foc');
-    const o = E.currentObj(), was = o && o.tie === t.id;
     E.solve(t.id);
-    if (was) { hint('That’s it.'); await pause(1500); }
+    /* Sam says it, down where the captions go */
+    const pair = wall().links.filter(([a, b]) => g.includes(a) && g.includes(b) && t.all.has(a) && t.all.has(b)).map(([a, b]) => W.say2[a + '|' + b] || W.say2[b + '|' + a]).find(Boolean);
+    (pair || W.say[t.id] || []).forEach((x) => GH.UI.think(x));
     await pause(200);
   }
 
