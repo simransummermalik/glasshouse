@@ -3,7 +3,7 @@
   const GH = (window.GH = window.GH || {});
   const W = GH.W, S = GH.S;
   const E = (GH.E = {});
-  const KEY = 'glasshouse.save.v3', EKEY = 'glasshouse.endings.v1';
+  let KEY = 'glasshouse.save.v3', EKEY = 'glasshouse.endings.v1';
   const UI = () => GH.UI || {};
 
   /* ---------- state ---------- */
@@ -80,6 +80,8 @@
       try { localStorage.setItem(KEY, JSON.stringify(st())); } catch (e) { /* storage may be unavailable */ }
     }, 300);
   };
+  E.key = () => KEY;
+  E.testSave = () => { if (!KEY.startsWith('dev.')) { KEY = 'dev.' + KEY; EKEY = 'dev.' + EKEY; } };   // the skip menu keeps its own save
   E.load = () => {
     try {
       const raw = localStorage.getItem(KEY);

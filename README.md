@@ -145,6 +145,8 @@ js/snd.js, sfx.js   sound
 js/audio.js         list of recordings, with lengths and word timings
 js/photos.js        photo sizes
 js/credits.js       photo and sound credits, shown in the game
+js/dev.js           opens the skip menu for testers, which needs a code
+js/devbox.js        the skip menu itself, locked
 img/                photos, the camcorder tape (tape.mp4) and the dream (dream.mp4)
 img/film/           the video clips in the endings, and a still of each one
 audio/              recordings, used when the game is on a website

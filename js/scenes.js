@@ -319,7 +319,6 @@
     const cue = (s, k) => s.cues.filter((q) => q.k === k).forEach(async (q) => {
       const g = gen; if (q.ms) await c.wait(q.ms); if (c.off || g !== gen) return;
       const said = GH.S.heard[q.n], d = (snd.AUD[q.n] || { d: 0 }).d * 1000;
-      if (q.n === 'stop') { const v = last && last.querySelector('video'); if (v) v.pause(); return; }
       c.vo(q.n, said ? 1 : 0.85); talk = Math.max(talk, performance.now() + d);
       if (!said) return;
       clearTimeout(ht); H.textContent = said; H.classList.add('in'); ht = setTimeout(() => H.classList.remove('in'), d + 500);

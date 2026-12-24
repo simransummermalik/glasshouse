@@ -315,7 +315,7 @@
     ] },
     baby: { t: 'Goodnight, Baby', scene: 'laundromat', film: (c) => (c.door
       ? ['hall|a_room|s_knock8@2,s_ecreak@3,v_sam@3+1900', 'mist|a_equarry', 'yard|a_room|v_hello@2+600', 'iceshore|a_eice']
-      : ['washers||s_edryerstop@0,stop@0+5100', 'mist|a_equarry', 'wetstreet|a_city', 'yardout|a_room|v_night@2+900']), p: (c) => (c.door ? [
+      : ['washstop||s_edryerstop@0', 'mist|a_equarry', 'wetstreet|a_city', 'yardout|a_room|v_night@2+900']), p: (c) => (c.door ? [
       'Juni gets to your building at 5:49. She knocks eight times. It’s already open.',
       'They stop the trucks. They find Tomas. Everybody says you did it. Everybody says you’d be proud.',
       'She has to be the one to call home. Your mother hasn’t heard her voice in a year. She’s so happy, for almost a minute.',

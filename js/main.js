@@ -499,7 +499,7 @@
     tcont: () => cont(),
     tnew: () => { if (E.hasSave() && !A.ui.newConfirm) { A.ui.newConfirm = 1; return title(); } newGame(); },
     retry: () => { if (E.restoreCheckpoint()) { unfin(); snd.bed('dawn', null, 0, 800); GH.OT.clean(); snd.music(null, 0, 1500); closeOver(400); for (const k in hist) hist[k] = []; showShell(); E.resume(); E.changed(); } },
-    totitle: () => { UI.closeModal(); GH.OT.clean(); E.save(); try { localStorage.setItem('glasshouse.save.v3', JSON.stringify(st())); } catch (e) {} title(); },
+    totitle: () => { UI.closeModal(); GH.OT.clean(); E.save(); try { localStorage.setItem(E.key(), JSON.stringify(st())); } catch (e) {} title(); },
   };
   document.addEventListener('click', (e) => {
     GH.sfx.unlock();
